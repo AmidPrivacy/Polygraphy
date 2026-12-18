@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dev;
 
+use App\Http\Middleware\ResolveSessionToken;
 use App\Models\Design;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
@@ -47,8 +48,8 @@ class MockDesignController
             'safe_margin_mm' => 4,
         ]);
 
-        // Create session token from current request
-        $sessionToken = $request->session()->getId();
+        // Get or generate session token - use custom token from header or create new
+        $sessionToken = ResolveSessionToken::of($request);
 
         // Create design with mock data - preserve full structure
         $layoutJson = [
