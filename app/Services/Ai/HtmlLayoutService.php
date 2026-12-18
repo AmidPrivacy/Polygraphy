@@ -1,0 +1,461 @@
+<?php
+
+namespace App\Services\Ai;
+
+use Anthropic\Beta\Messages\BetaMessage;
+use Anthropic\Beta\Messages\BetaOutputConfig\Effort;
+use Anthropic\Beta\Messages\BetaTextBlock;
+use Anthropic\Client;
+use Anthropic\Core\Exceptions\APIConnectionException;
+use Anthropic\Core\Exceptions\APIStatusException;
+use Anthropic\Core\Exceptions\RateLimitException;
+use App\Models\Product;
+use GuzzleHttp\Client as GuzzleClient;
+use Illuminate\Support\Facades\Log;
+use JsonException;
+use Throwable;
+
+/**
+ * Ask Claude to generate clean HTML + CSS for exact print canvas dimensions.
+ * Returns structured HTML for front/back pages sharing a cohesive design system.
+ */
+final class HtmlLayoutService implements LayoutGenerator
+{
+    private const SYSTEM_PROMPT = <<<'PROMPT'
+        You are a senior brand and editorial designer. Generate design elements in JSON format for a print canvas.
+        Use the customer's actual content (name, title, contact info, etc.) provided in the request.
+
+        Return JSON with this structure:
+        {
+          "pages": [
+            {
+              "side": "front",
+              "background": "#FFFFFF",
+              "elements": [
+                {
+                  "id": "title_1",
+                  "type": "text",
+                  "text": "Customer's actual name/title",
+                  "x": 4,
+                  "y": 4,
+                  "width": 82,
+                  "height": 10,
+                  "font_size_pt": 24,
+                  "font_family": "Inter",
+                  "font_weight": 700,
+                  "color": "#1A1A1A",
+                  "align": "left",
+                  "line_height": 1.2,
+                  "letter_spacing_mm": 0,
+                  "opacity": 1,
+                  "rotation": 0
+                }
+              ]
+            }
+          ]
+        }
+
+        INSTRUCTIONS:
+        1. READ the customer's text from the request (name, title, contact info)
+        2. USE THAT EXACT TEXT in the "text" field (not placeholders)
+        3. INCLUDE IMAGE ELEMENTS with type: "image" and asset_code: "img_1", "img_2", etc.
+        4. Create 2-3 images per design (photo + logo or accent images)
+        5. Set fit: "contain" for all images
+        6. **CRITICAL: EVERY element.id MUST BE UNIQUE within the page** - no duplicate IDs like "name_1" twice
+        7. Return ONLY valid JSON - no markdown, no code blocks
+
+        Element types: "text" (content), "rect" (shapes/backgrounds), "image" (photos/logos with built-in borders)
+
+        IMAGE CONTAINERS - MUST HAVE BORDERS:
+        - Every image element MUST have stroke (border) properties: stroke, stroke_width_mm (1-2mm), radius_mm (0-3mm)
+        - Stroke color: use accent or complementary color, NOT white/transparent
+        - Create image frames as explicit "image" type elements with border styling (do NOT use separate rect+image)
+        - Preserve aspect ratio: fit: "contain" for logos, "cover" for photos
+
+        BACKGROUND & BORDERS:
+        - Front: Use vibrant accent color (#2F5BFF, #FF6B6B, #00C9A7, etc.)
+        - Back: MUST be WHITE (#FFFFFF) or VERY LIGHT color (#F5F5F5, #FAFAFA)
+        - NEVER use accent color for back background - keep it light and minimal
+        - Image borders: stroke color = accent, stroke_width_mm = 1.5, corner_radius_mm = 2
+
+        Position on 90x50mm canvas:
+        - Text: x 4-51mm, y 4-46mm
+        - Images: x 54-82mm, y 4-46mm (right side for photos)
+        - Font: name 20pt, title 12pt, contact 9pt
+        PROMPT;
+
+    public function generate(
+        Product $product,
+        int $pageCount,
+        string $prompt,
+        array $assets,
+        ?array $existingPages,
+        array $brief = [],
+    ): GeneratedLayout {
+        // MOCK MODE: Use responses from file instead of calling API
+        $useMock = env('USE_MOCK_API', 'false');
+        Log::warning('=== HtmlLayoutService.generate START ===', [
+            'USE_MOCK_API value' => $useMock,
+            'type' => gettype($useMock),
+            'is true' => $useMock === 'true',
+        ]);
+
+        if ($useMock === true || $useMock === 'true') {
+            Log::error('>>> USING MOCK API <<<');
+            return $this->generateFromMock($pageCount);
+        }
+
+        Log::error('>>> USING REAL CLAUDE API >>>');
+
+        $apiKey = config('services.anthropic.api_key');
+        if (! is_string($apiKey) || $apiKey === '') {
+            return GeneratedLayout::failed('ANTHROPIC_API_KEY is not configured.');
+        }
+
+        // For HTML, we don't use structured output; just request clean HTML text.
+        try {
+            $message = $this->client($apiKey)->beta->messages->create(
+                model: config('services.anthropic.layout_model'),
+                maxTokens: config('services.anthropic.max_tokens'),
+                system: [[
+                    'type' => 'text',
+                    'text' => self::SYSTEM_PROMPT,
+                    'cacheControl' => ['type' => 'ephemeral'],
+                ]],
+                messages: [[
+                    'role' => 'user',
+                    'content' => $this->userMessage($product, $pageCount, $prompt, $assets, $existingPages, $brief),
+                ]],
+                betas: ['server-side-fallback-2026-07-01'],
+                fallbacks: 'default',
+            );
+        } catch (RateLimitException $e) {
+            return $this->fail('Claude rate limit: '.$e->getMessage(), $e);
+        } catch (APIStatusException $e) {
+            return $this->fail("Claude API error ({$e->getType()}): ".$e->getMessage(), $e);
+        } catch (APIConnectionException $e) {
+            return $this->fail('Claude connection error: '.$e->getMessage(), $e);
+        } catch (Throwable $e) {
+            return $this->fail('Unexpected error: '.$e->getMessage(), $e);
+        }
+
+        $result = $this->parseHtml($message, $product, $pageCount, $assets);
+
+        $pagesDebug = collect($result->pages ?? [])->map(fn ($p) => [
+            'side' => $p['side'],
+            'has_html_source' => isset($p['_html_source']) && !empty($p['_html_source']),
+            'html_length' => strlen($p['_html_source'] ?? ''),
+            'element_count' => count($p['elements'] ?? []),
+        ])->all();
+
+        \Illuminate\Support\Facades\Log::info('HtmlLayoutService.generate() completed', [
+            'pages_debug' => $pagesDebug,
+            'has_error' => $result->error !== null,
+        ]);
+
+        return $result;
+    }
+
+    private function client(string $apiKey): Client
+    {
+        return new Client(
+            apiKey: $apiKey,
+            requestOptions: [
+                'transporter' => new GuzzleClient(['timeout' => config('services.anthropic.timeout')]),
+                'maxRetries' => 1,
+                'extraHeaders' => array_filter(['anthropic-version' => config('services.anthropic.version')]),
+            ],
+        );
+    }
+
+    /**
+     * @param  array<int, array{asset_code: string, width_px: int|null, height_px: int|null, aspect_ratio?: float|null, has_alpha?: bool, dominant_colors?: list<string>|null}>  $assets
+     */
+    private function userMessage(Product $product, int $pageCount, string $prompt, array $assets, ?array $existingPages, array $brief): string
+    {
+        $spec = [
+            'product' => $product->name_az,
+            'canvas' => [
+                'width_mm' => (float) $product->width_mm,
+                'height_mm' => (float) $product->height_mm,
+                'bleed_mm' => (float) $product->bleed_mm,
+                'safe_margin_mm' => (float) $product->safe_margin_mm,
+            ],
+            'pages' => array_slice(['front', 'back'], 0, $pageCount),
+            'language' => $brief['language'] ?? 'az',
+            'style' => $brief['style'] ?? null,
+            'assets' => array_map(fn ($a) => [
+                'code' => $a['asset_code'],
+                'aspect_ratio' => $a['aspect_ratio'] ?? null,
+                'has_alpha' => $a['has_alpha'] ?? false,
+                'dominant_colors' => $a['dominant_colors'] ?? [],
+            ], $assets),
+        ];
+
+        $message = "Design spec:\n".json_encode($spec, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
+            ."\n\nCustomer content and request:\n<request>\n{$prompt}\n</request>\n\n"
+            ."Generate a design using the CUSTOMER'S ACTUAL TEXT from the request above. Return ONLY valid JSON (no markdown, no explanation). Use the customer's exact names, titles, and information in the text elements.";
+
+        // Add variation instruction per attempt to rotate through layout patterns
+        $attemptNumber = $brief['attempt_number'] ?? 1;
+        $layoutPattern = match (($attemptNumber - 1) % 5) {
+            0 => "CLEAN SPLIT (left info, right image/accent)",
+            1 => "MINIMALIST LIGHT CARD (centered white card)",
+            2 => "REFINED DARK ACCENT (light bg, dark footer)",
+            3 => "STRUCTURED TWO-COLUMN (narrow left, wide right)",
+            4 => "MODERN ASYMMETRIC (offset image, balanced)",
+            default => "CLEAN SPLIT",
+        };
+
+        $variation = "\n\nVariation #{$attemptNumber}: Use layout pattern '{$layoutPattern}' for a fresh composition while keeping max 3 colors, safe margins, and readable typography.";
+
+        // If this is a regeneration (attempt > 1), include context about previous layouts
+        if ($attemptNumber > 1 && $existingPages) {
+            $variation .= "\n\nPrevious attempts had different layouts; this must be visually distinct in composition, color harmony, and hierarchy.";
+        }
+
+        return $message . $variation;
+    }
+
+    /**
+     * Parse Claude's response and generate Konva elements from user's actual content.
+     */
+    private function parseHtml(BetaMessage $message, Product $product, int $pageCount, array $assets): GeneratedLayout
+    {
+        $usage = new GeneratedLayout(
+            pages: null,
+            inputTokens: $message->usage->inputTokens,
+            outputTokens: $message->usage->outputTokens,
+            cacheReadTokens: $message->usage->cacheReadInputTokens ?? 0,
+            cacheWriteTokens: $message->usage->cacheCreationInputTokens ?? 0,
+        );
+
+        if ($message->stopReason !== 'end_turn') {
+            return GeneratedLayout::failed("Claude stopped with '{$message->stopReason}'.", $usage);
+        }
+
+        $content = null;
+        foreach ($message->content as $block) {
+            if ($block instanceof BetaTextBlock) {
+                $content = $block->text;
+                break;
+            }
+        }
+
+        if (!$content) {
+            return GeneratedLayout::failed('Claude returned no content.', $usage);
+        }
+
+        \Illuminate\Support\Facades\Log::info('Claude response:', ['content' => substr($content, 0, 500)]);
+
+        // Extract JSON from Claude's response
+        $jsonStr = $content;
+
+        // Remove markdown code blocks if present
+        $jsonStr = preg_replace('/```json\s*/', '', $jsonStr);
+        $jsonStr = preg_replace('/```\s*/', '', $jsonStr);
+
+        // Extract JSON object
+        if (preg_match('/\{[\s\S]*\}/m', $jsonStr, $matches)) {
+            $jsonStr = $matches[0];
+        }
+
+        $data = json_decode($jsonStr, true);
+        if (!$data || !isset($data['pages'])) {
+            \Illuminate\Support\Facades\Log::warning('Failed to parse Claude response', [
+                'content_start' => substr($content, 0, 300),
+                'json_error' => json_last_error_msg(),
+            ]);
+            $data = $this->generateDefaultElements($product, $pageCount);
+        }
+
+        $pages = [];
+        $w = (float) $product->width_mm;
+        $h = (float) $product->height_mm;
+        $safe = (float) $product->safe_margin_mm;
+
+        foreach ($data['pages'] ?? [] as $i => $pageData) {
+            if ($i >= $pageCount) break;
+
+            $elements = [];
+            $seenIds = [];
+            foreach ($pageData['elements'] ?? [] as $el) {
+                $y = (float) ($el['y'] ?? $safe);
+                $x = (float) ($el['x'] ?? $safe);
+
+                // Skip out-of-bounds elements (y > canvas height, x > canvas width)
+                if ($y > $h + 10 || $x > $w + 10) {
+                    \Illuminate\Support\Facades\Log::warning('Skipping out-of-bounds element', ['y' => $y, 'x' => $x, 'canvas_h' => $h, 'canvas_w' => $w]);
+                    continue;
+                }
+
+                // Deduplicate IDs: if seen before, regenerate
+                $origId = $el['id'] ?? 'el_' . ($i + 1) . '_' . count($elements);
+                $finalId = $origId;
+                if (in_array($origId, $seenIds)) {
+                    $finalId = $origId . '_' . (count($seenIds) + 1);
+                    \Illuminate\Support\Facades\Log::warning('Duplicate ID detected, renamed', ['original' => $origId, 'new' => $finalId]);
+                }
+                $seenIds[] = $finalId;
+
+                $element = [
+                    'id' => $finalId,
+                    'type' => $el['type'] ?? 'text',
+                    'text' => $el['text'] ?? '',
+                    'x' => $x,
+                    'y' => $y,
+                    'width' => (float) ($el['width'] ?? ($w - 2 * $safe)),
+                    'height' => (float) ($el['height'] ?? 8),
+                    'font_size_pt' => (int) ($el['font_size_pt'] ?? 12),
+                    'font_family' => $el['font_family'] ?? 'Inter',
+                    'font_weight' => (int) ($el['font_weight'] ?? 400),
+                    'color' => $el['color'] ?? '#1A1A1A',
+                    'align' => $el['align'] ?? 'left',
+                    'line_height' => (float) ($el['line_height'] ?? 1.2),
+                    'letter_spacing_mm' => (float) ($el['letter_spacing_mm'] ?? 0),
+                    'opacity' => (float) ($el['opacity'] ?? 1),
+                    'rotation' => (float) ($el['rotation'] ?? 0),
+                ];
+
+                // Preserve image border/frame properties
+                if ($el['type'] === 'image' || $el['type'] === 'img') {
+                    $element['asset_code'] = $el['asset_code'] ?? '';
+                    $element['fit'] = $el['fit'] ?? 'contain';
+                    $element['stroke'] = $el['stroke'] ?? null;
+                    $element['stroke_width_mm'] = (float) ($el['stroke_width_mm'] ?? 1.5);
+                    $element['radius_mm'] = (float) ($el['radius_mm'] ?? 0);
+                }
+
+                $elements[] = $element;
+            }
+
+            $pages[] = [
+                'side' => $pageData['side'] ?? ['front', 'back'][$i],
+                'background' => $pageData['background'] ?? '#FFFFFF',
+                'elements' => $elements,
+            ];
+        }
+
+        return new GeneratedLayout(
+            $pages, null, $usage->inputTokens, $usage->outputTokens,
+            $usage->cacheReadTokens, $usage->cacheWriteTokens,
+        );
+    }
+
+    private function generateDefaultElements(Product $product, int $pageCount): array
+    {
+        $w = (float) $product->width_mm;
+        $h = (float) $product->height_mm;
+        $safe = (float) $product->safe_margin_mm;
+
+        return [
+            'pages' => array_map(fn($i) => [
+                'side' => ['front', 'back'][$i],
+                'background' => '#FFFFFF',
+                'elements' => [
+                    [
+                        'id' => 'title_' . ($i + 1),
+                        'type' => 'text',
+                        'text' => 'Your Title',
+                        'x' => $safe,
+                        'y' => $safe,
+                        'width' => $w - 2 * $safe,
+                        'height' => 10,
+                        'font_size_pt' => 24,
+                        'font_family' => 'Inter',
+                        'font_weight' => 700,
+                        'color' => '#1A1A1A',
+                        'align' => 'left',
+                        'line_height' => 1.2,
+                        'letter_spacing_mm' => 0,
+                        'opacity' => 1,
+                        'rotation' => 0,
+                    ]
+                ],
+            ], range(0, $pageCount - 1)),
+        ];
+    }
+
+    /**
+     * Split Claude's HTML output into per-page fragments.
+     * If Claude returns structured output (<!-- PAGE: front --> markers), use those.
+     * Otherwise, return the full HTML for all pages (unified design).
+     */
+    private function splitHtmlByPage(string $htmlContent, int $pageCount): array
+    {
+        $fragments = [];
+
+        // Check for page markers: <!-- PAGE: front --> ... <!-- PAGE: back --> ...
+        if (preg_match_all('/<!--\s*PAGE:\s*(front|back)\s*-->\s*(.*?)(?=<!--\s*PAGE:|$)/s', $htmlContent, $matches)) {
+            foreach ($matches[1] as $i => $side) {
+                $fragments[$side === 'front' ? 0 : 1] = trim($matches[2][$i]);
+            }
+        }
+
+        // If no markers found, treat entire content as a reusable design
+        if (empty($fragments)) {
+            for ($i = 0; $i < $pageCount; $i++) {
+                $fragments[$i] = $htmlContent;
+            }
+        }
+
+        // Ensure all pages have content
+        for ($i = 0; $i < $pageCount; $i++) {
+            if (! isset($fragments[$i])) {
+                $fragments[$i] = $htmlContent;
+            }
+        }
+
+        return $fragments;
+    }
+
+    private function generateFromMock(int $pageCount): GeneratedLayout
+    {
+        try {
+            $mockFile = storage_path('mock-api-responses.json');
+            Log::error('DEBUG: mockFile = ' . $mockFile);
+            Log::error('DEBUG: file_exists = ' . (file_exists($mockFile) ? 'YES' : 'NO'));
+
+            if (!file_exists($mockFile)) {
+                return GeneratedLayout::failed('Mock API file not found: ' . $mockFile);
+            }
+
+            $content = file_get_contents($mockFile);
+            Log::error('DEBUG: got content, length = ' . strlen($content));
+
+            $mockData = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
+            Log::error('DEBUG: decoded json, keys = ' . implode(',', array_keys($mockData)));
+
+            $response = $mockData['html_design_1'] ?? null;
+            Log::error('DEBUG: response = ' . ($response ? 'found' : 'null'));
+
+            if (!$response || !isset($response['pages'])) {
+                return GeneratedLayout::failed('Invalid mock data format');
+            }
+
+            // Slice pages to match requested page count
+            $pages = array_slice($response['pages'], 0, $pageCount);
+            Log::error('DEBUG: pages count = ' . count($pages));
+
+            // Don't extract elements here; frontend will extract from _html_source
+            foreach ($pages as &$page) {
+                $page['elements'] = [];
+            }
+
+            Log::info('Using mock API response', ['page_count' => count($pages)]);
+
+            return new GeneratedLayout($pages, error: null);
+        } catch (JsonException $e) {
+            return GeneratedLayout::failed('Mock API JSON parsing failed: ' . $e->getMessage());
+        } catch (Throwable $e) {
+            return $this->fail('Mock API generation failed', $e);
+        }
+    }
+
+    private function fail(string $error, Throwable $e): GeneratedLayout
+    {
+        Log::warning('HTML layout generation failed', ['error' => $error, 'exception' => $e::class]);
+
+        return GeneratedLayout::failed($error);
+    }
+}

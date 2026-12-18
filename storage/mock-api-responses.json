@@ -1,0 +1,35 @@
+{
+  "html_design_1": {
+    "pages": [
+      {
+        "side": "front",
+        "background": "#2F5BFF",
+        "elements": [
+          {"id": "shadow_block", "type": "rect", "text": "", "x": 56, "y": 10, "width": 30, "height": 36, "fill": "#1a1a1a", "stroke": null, "stroke_width_mm": 0, "radius_mm": 0, "opacity": 0.1, "rotation": 0},
+          {"id": "photo_frame", "type": "rect", "text": "", "x": 52, "y": 6, "width": 32, "height": 30, "fill": "#F5F5F5", "stroke": "#2F5BFF", "stroke_width_mm": 1.5, "radius_mm": 0, "opacity": 1, "rotation": 0},
+          {"id": "img_1_photo", "type": "image", "text": "", "x": 53.5, "y": 7.5, "width": 29, "height": 27, "asset_code": "img_1", "fit": "contain", "stroke": "#2F5BFF", "stroke_width_mm": 1.5, "radius_mm": 2, "opacity": 1, "rotation": 0},
+          {"id": "logo_card", "type": "rect", "text": "", "x": 62, "y": 38, "width": 20, "height": 6.5, "fill": "#F5F5F5", "stroke": "#2F5BFF", "stroke_width_mm": 1.5, "radius_mm": 0, "opacity": 1, "rotation": 0},
+          {"id": "img_2_logo", "type": "image", "text": "", "x": 67, "y": 38.5, "width": 9.8, "height": 5.5, "asset_code": "img_2", "fit": "contain", "stroke": "#2F5BFF", "stroke_width_mm": 1, "radius_mm": 1, "opacity": 1, "rotation": 0},
+          {"id": "name_1", "type": "text", "text": "Amid Haqverdiyev", "x": 4, "y": 5, "width": 46, "height": 15, "font_size_pt": 19, "font_family": "Inter", "font_weight": 800, "color": "#FFFFFF", "align": "left", "line_height": 1.1, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
+          {"id": "title_1", "type": "text", "text": "Fullstack & Frontend Web Developer", "x": 4, "y": 21, "width": 44, "height": 9, "font_size_pt": 9, "font_family": "Inter", "font_weight": 500, "color": "#FFFFFF", "align": "left", "line_height": 1.25, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
+          {"id": "skills_pill", "type": "rect", "text": "", "x": 4, "y": 35, "width": 44, "height": 10, "fill": "#1a1a1a", "stroke": null, "stroke_width_mm": 0, "radius_mm": 0, "opacity": 0.2, "rotation": 0},
+          {"id": "skills_text", "type": "text", "text": "Laravel • React\nTypeScript • Next.js", "x": 7, "y": 36, "width": 38, "height": 8, "font_size_pt": 7, "font_family": "Inter", "font_weight": 600, "color": "#FFFFFF", "align": "left", "line_height": 1.2, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0}
+        ]
+      },
+      {
+        "side": "back",
+        "background": "#FFFFFF",
+        "elements": [
+          {"id": "accent_bar", "type": "rect", "text": "", "x": 4, "y": 4, "width": 3, "height": 42, "fill": "#2F5BFF", "stroke": null, "stroke_width_mm": 0, "radius_mm": 0, "opacity": 1, "rotation": 0},
+          {"id": "name_back", "type": "text", "text": "Amid Haqverdiyev", "x": 12, "y": 5, "width": 48, "height": 7, "font_size_pt": 13, "font_family": "Inter", "font_weight": 800, "color": "#111827", "align": "left", "line_height": 1.2, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
+          {"id": "title_back", "type": "text", "text": "Fullstack & Frontend Web Developer", "x": 12, "y": 13, "width": 48, "height": 8, "font_size_pt": 8, "font_family": "Inter", "font_weight": 600, "color": "#2F5BFF", "align": "left", "line_height": 1.2, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
+          {"id": "contact_1", "type": "text", "text": "+994 50 000 00 00\namid@example.az\ncapai.az\nBakı, Azərbaycan", "x": 12, "y": 23, "width": 48, "height": 21, "font_size_pt": 9, "font_family": "Inter", "font_weight": 500, "color": "#111827", "align": "left", "line_height": 1.6, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
+          {"id": "logo_card_back", "type": "rect", "text": "", "x": 64, "y": 4, "width": 22, "height": 14, "fill": "#F5F5F5", "stroke": "#2F5BFF", "stroke_width_mm": 1.5, "radius_mm": 0, "opacity": 1, "rotation": 0},
+          {"id": "img_2_back", "type": "image", "text": "", "x": 65.5, "y": 6, "width": 19, "height": 10, "asset_code": "img_2", "fit": "contain", "stroke": "#2F5BFF", "stroke_width_mm": 1.5, "radius_mm": 2, "opacity": 1, "rotation": 0},
+          {"id": "photo_frame_back", "type": "rect", "text": "", "x": 64, "y": 24, "width": 22, "height": 22, "fill": "#F5F5F5", "stroke": "#2F5BFF", "stroke_width_mm": 1.5, "radius_mm": 0, "opacity": 1, "rotation": 0},
+          {"id": "img_1_back", "type": "image", "text": "", "x": 65.5, "y": 26, "width": 19, "height": 18, "asset_code": "img_1", "fit": "contain", "stroke": "#2F5BFF", "stroke_width_mm": 1.5, "radius_mm": 2, "opacity": 1, "rotation": 0}
+        ]
+      }
+    ]
+  }
+}

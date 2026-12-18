@@ -1,0 +1,47 @@
+{
+    "data": {
+        "id": 16,
+        "product_id": 1,
+        "title": "My card",
+        "layout_json": {
+            "version": 1,
+            "unit": "mm",
+            "canvas": {
+                "width_mm": 90,
+                "height_mm": 50,
+                "bleed_mm": 2,
+                "safe_margin_mm": 4
+            },
+            "pages": [
+                {
+                    "side": "front",
+                    "background": "#FFFFFF",
+                    "elements": [],
+                    "_html_source": "<style>\n  :root { --bg: #F7F6F3; --text: #12141F; --accent: #5B4BFF; }\n  .canvas {\n    width: 90mm; height: 50mm; background: var(--bg); color: var(--text);\n    display: flex; flex-direction: column; overflow: hidden;\n    font-family: 'Inter', sans-serif; box-sizing: border-box;\n  }\n  .canvas * { box-sizing: border-box; margin: 0; }\n  .top { flex: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 4mm; padding: 4mm 4mm 0 4mm; }\n  .info { flex: 1; display: flex; flex-direction: column; min-width: 0; }\n  .eyebrow { width: 8mm; height: 1mm; background: var(--accent); border-radius: 4px; margin-bottom: 3mm; }\n  .name { font-size: 15pt; font-weight: 800; line-height: 1.25; letter-spacing: -0.2px; color: var(--text); white-space: nowrap; }\n  .role { font-size: 8pt; font-weight: 600; line-height: 1.35; color: var(--text); margin-top: 1.2mm; opacity: 0.85; }\n  .skills { font-size: 8pt; font-weight: 600; line-height: 1.3; color: var(--accent); margin-top: 3.5mm; white-space: nowrap; }\n  .skills i { font-style: normal; color: var(--text); opacity: 0.5; padding: 0 0.6mm; }\n  .photo { flex: 0 0 22mm; width: 22mm; aspect-ratio: 1.0792; background: var(--accent); border-radius: 5px; overflow: hidden; display: flex; }\n  .photo img { width: 100%; height: 100%; object-fit: contain; aspect-ratio: 1.0792; display: block; }\n  .footer {\n    flex: 0 0 14mm; background: var(--text); color: var(--bg);\n    padding: 3.5mm 4mm 4mm 4mm; display: flex; align-items: flex-start; gap: 3mm;\n  }\n  .footer span { font-size: 8pt; font-weight: 500; line-height: 1.3; letter-spacing: 0.2px; white-space: nowrap; }\n  .dot { width: 1.2mm; height: 1.2mm; border-radius: 50%; background: var(--accent); margin-top: 1.2mm; flex: 0 0 auto; }\n</style>\n<div class=\"canvas\">\n  <div class=\"top\">\n    <div class=\"info\">\n      <div class=\"eyebrow\"></div>\n      <h1 class=\"name\">Amid Haqverdiyev</h1>\n      <p class=\"role\">Fullstack &amp; Frontend<br>Web Developer</p>\n      <p class=\"skills\">Laravel<i>·</i>React<i>·</i>TypeScript<i>·</i>Next.js</p>\n    </div>\n    <div class=\"photo\">\n      <img src=\"\" data-asset-code=\"img_1\" data-aspect-ratio=\"1.0792\" alt=\"Amid Haqverdiyev\" />\n    </div>\n  </div>\n  <div class=\"footer\">\n    <div class=\"dot\"></div><span>+994 50 000 00 00</span>\n    <div class=\"dot\"></div><span>amid@example.az</span>\n  </div>\n</div>"
+                },
+                {
+                    "side": "back",
+                    "background": "#FFFFFF",
+                    "elements": [],
+                    "_html_source": "<style>\n  :root { --bg: #F7F6F3; --text: #12141F; --accent: #5B4BFF; }\n  .canvas {\n    width: 90mm; height: 50mm; background: var(--text); color: var(--bg);\n    display: flex; gap: 5mm; padding: 4mm; overflow: hidden;\n    font-family: 'Inter', sans-serif; box-sizing: border-box;\n  }\n  .canvas * { box-sizing: border-box; margin: 0; }\n  .left { flex: 0 0 32mm; display: flex; flex-direction: column; justify-content: space-between; }\n  .logo-card { width: 32mm; aspect-ratio: 1.7778; background: var(--accent); border-radius: 5px; overflow: hidden; display: flex; }\n  .logo-card img { width: 100%; height: 100%; object-fit: contain; aspect-ratio: 1.7778; display: block; }\n  .who .n { font-size: 9pt; font-weight: 700; line-height: 1.3; color: var(--bg); white-space: nowrap; }\n  .who .r { font-size: 8pt; font-weight: 500; line-height: 1.3; color: var(--bg); opacity: 0.8; margin-top: 0.5mm; }\n  .bar { width: 8mm; height: 1mm; background: var(--accent); border-radius: 4px; margin-bottom: 2mm; }\n  .right { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2.6mm; min-width: 0; border-left: 0.3mm solid rgba(247,246,243,0.18); padding-left: 5mm; }\n  .item .l { font-size: 8pt; font-weight: 600; line-height: 1.3; letter-spacing: 0.4px; text-transform: uppercase; color: var(--bg); opacity: 0.65; }\n  .item .v { font-size: 9pt; font-weight: 600; line-height: 1.3; color: var(--bg); white-space: nowrap; }\n  .item:first-child .l::before { content: none; }\n</style>\n<div class=\"canvas\">\n  <div class=\"left\">\n    <div class=\"logo-card\">\n      <img src=\"\" data-asset-code=\"img_2\" data-aspect-ratio=\"1.7778\" alt=\"Loqo\" />\n    </div>\n    <div class=\"who\">\n      <div class=\"bar\"></div>\n      <p class=\"n\">Amid Haqverdiyev</p>\n      <p class=\"r\">Web Developer</p>\n    </div>\n  </div>\n  <div class=\"right\">\n    <div class=\"item\"><p class=\"l\">Telefon</p><p class=\"v\">+994 50 000 00 00</p></div>\n    <div class=\"item\"><p class=\"l\">E-poçt</p><p class=\"v\">amid@example.az</p></div>\n    <div class=\"item\"><p class=\"l\">Vebsayt</p><p class=\"v\">capai.az</p></div>\n    <div class=\"item\"><p class=\"l\">Ünvan</p><p class=\"v\">Bakı, Azərbaycan</p></div>\n  </div>\n</div>"
+                }
+            ]
+        },
+        "ai_generations_used": 3,
+        "local_saves_count": 13,
+        "share_as_template": false,
+        "updated_at": "2026-12-15T07:15:32+00:00"
+    },
+    "meta": {
+        "used_fallback": false,
+        "ai_generations": {
+            "used": 2,
+            "limit": 2,
+            "remaining": 0
+        },
+        "debug": {
+            "layout_mode": "html",
+            "layout_generator": "HtmlLayoutService"
+        }
+    }
+}

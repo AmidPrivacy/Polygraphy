@@ -1,0 +1,16 @@
+{
+    "Verify your email address": "E-poçt ünvanınızı təsdiqləyin",
+    "Please click the button below to verify your email address.": "E-poçt ünvanınızı təsdiqləmək üçün aşağıdakı düyməyə klikləyin.",
+    "Verify Email Address": "E-poçtu təsdiqlə",
+    "If you did not create an account, no further action is required.": "Əgər hesab yaratmamısınızsa, heç nə etməyinizə ehtiyac yoxdur.",
+    "Reset your password": "Şifrənizi sıfırlayın",
+    "You are receiving this email because we received a password reset request for your account.": "Bu məktubu hesabınız üçün şifrə sıfırlama sorğusu aldığımız üçün göndəririk.",
+    "Reset Password": "Şifrəni sıfırla",
+    "This password reset link will expire in :count minutes.": "Bu şifrə sıfırlama linki :count dəqiqə ərzində etibarlıdır.",
+    "If you did not request a password reset, no further action is required.": "Əgər şifrə sıfırlamağı siz istəməmisinizsə, heç nə etməyinizə ehtiyac yoxdur.",
+    "Hello!": "Salam!",
+    "Whoops!": "Bağışlayın!",
+    "Regards,": "Hörmətlə,",
+    "All rights reserved.": "Bütün hüquqlar qorunur.",
+    "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "\":actionText\" düyməsi işləmirsə, aşağıdakı linki kopyalayıb brauzerinizə yapışdırın:"
+}

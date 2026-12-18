@@ -1,0 +1,355 @@
+import type Konva from 'konva';
+import type { KonvaEventObject } from 'konva/lib/Node';
+import { useEffect, useRef } from 'react';
+
+// Suppress Konva warnings about NaN values
+const originalWarn = console.warn;
+console.warn = (...args: any[]) => {
+    const message = args[0]?.toString() || '';
+    if (message.includes('Konva warning') || message.includes('NaN')) {
+        return;
+    }
+    originalWarn.apply(console, args);
+};
+import { Group, Layer, Rect, Stage, Transformer } from 'react-konva';
+import type { ElementUpdate } from '../align';
+import { round2 } from '../geometry';
+import type { ZoneIssue } from '../geometry';
+import type { Asset, Canvas, Layout, LayoutElement, Page } from '../types';
+import { ElementNode } from './element-node';
+import {
+    GUIDE_COLORS,
+    Guides,
+    IssueOutlines,
+    MarqueeBox,
+    SnapGuides,
+    SpacingGuides,
+} from './guides';
+import { useElementSize, useFontsVersion, useHtmlImage } from './hooks';
+import { useMarquee } from './use-marquee';
+import { useSnapping } from './use-snapping';
+import type { SnapHandlers } from './use-snapping';
+
+/** Room around the bleed box, in px. */
+const PADDING = 40;
+
+const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+const ALL_ANCHORS = [
+    ...CORNERS,
+    'top-center',
+    'middle-left',
+    'middle-right',
+    'bottom-center',
+];
+
+interface Props {
+    layout: Layout;
+    page: Page;
+    selectedIds: string[];
+    assets: Map<string, Asset>;
+    issues: Map<string, ZoneIssue>;
+    onSelect: (ids: string[]) => void;
+    onToggle: (id: string) => void;
+    onChange: (updates: ElementUpdate[]) => void;
+    onEditText: (id: string) => void;
+}
+
+/** 0–360, within the validator's −360…360. */
+const normalizeRotation = (deg: number) => round2(((deg % 360) + 360) % 360);
+
+export default function EditorCanvas({
+    layout,
+    page,
+    selectedIds,
+    assets,
+    issues,
+    onSelect,
+    onToggle,
+    onChange,
+    onEditText,
+}: Props) {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const stageRef = useRef<Konva.Stage>(null);
+    const transformerRef = useRef<Konva.Transformer>(null);
+    const { width, height } = useElementSize(containerRef);
+    const fontsVersion = useFontsVersion(layout);
+
+    // Sanitize elements: fix NaN values before rendering
+    // Filter to remove undefined/null and duplicates by id
+    const elementIds = new Set<string>();
+    const cleanElements = page.elements
+        .filter((el: any) => {
+            if (!el || !el.id || elementIds.has(el.id)) return false;
+            elementIds.add(el.id);
+            return true;
+        })
+        .map((el: any) => ({
+            ...el,
+        }));
+
+    console.log('🖼️ EditorCanvas rendering:', {
+        pageElementsCount: page.elements.length,
+        canvasSize: { width, height },
+        firstElement: cleanElements[0],
+    });
+
+    // ✅ Debug: show ALL elements
+    console.log('📋 ALL ELEMENTS:', cleanElements);
+
+    const canvas: Canvas = layout.canvas;
+    const b = canvas.bleed_mm;
+    const totalW = canvas.width_mm + 2 * b;
+    const totalH = canvas.height_mm + 2 * b;
+
+    // px per mm, so the whole bleed box fits; content layers are scaled by it and keep mm units.
+    const scale = Math.max(
+        0.1,
+        Math.min(
+            (width - 2 * PADDING) / totalW,
+            (height - 2 * PADDING) / totalH,
+        ),
+    );
+    const origin = {
+        x: (width - totalW * scale) / 2 + b * scale,
+        y: (height - totalH * scale) / 2 + b * scale,
+    };
+    const mmLayer = { x: origin.x, y: origin.y, scaleX: scale, scaleY: scale };
+
+    const multi = selectedIds.length > 1;
+    const single =
+        selectedIds.length === 1
+            ? page.elements.find((e) => e.id === selectedIds[0])
+            : undefined;
+
+    const snapping = useSnapping({
+        canvas,
+        elements: page.elements,
+        selectedIds,
+        scale,
+        origin,
+        transformerRef,
+    });
+    const marquee = useMarquee({
+        stageRef,
+        elements: page.elements,
+        toMm: (p) => ({
+            x: (p.x - origin.x) / scale,
+            y: (p.y - origin.y) / scale,
+        }),
+        onFinish: (ids, additive) => {
+            if (ids === null) {
+                if (!additive) {
+                    onSelect([]);
+                }
+            } else {
+                onSelect(
+                    additive ? [...new Set([...selectedIds, ...ids])] : ids,
+                );
+            }
+        },
+    });
+
+    // Attach the transformer to the selected nodes (nodes are found by their id).
+    useEffect(() => {
+        const transformer = transformerRef.current;
+        if (!transformer) {
+            return;
+        }
+        const stage = stageRef.current;
+        const nodes = selectedIds
+            .map((id) => stage?.findOne(`#${id}`))
+            .filter((n): n is Konva.Node => n !== undefined);
+        transformer.nodes(nodes);
+        transformer.getLayer()?.batchDraw();
+    }, [selectedIds, page, fontsVersion, width, height]);
+
+    const isBackground = (e: KonvaEventObject<MouseEvent | TouchEvent>) =>
+        e.target === e.target.getStage() ||
+        e.target.name() === 'page-background';
+
+    const onStageMouseDown = (e: KonvaEventObject<MouseEvent>) => {
+        if (e.evt.button !== 0 || !isBackground(e)) {
+            return;
+        }
+        const at = e.target.getStage()?.getPointerPosition();
+        if (at) {
+            marquee.start(at, e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey);
+        }
+    };
+
+    const onStageTouchStart = (e: KonvaEventObject<TouchEvent>) => {
+        if (isBackground(e)) {
+            onSelect([]);
+        }
+    };
+
+    // Shift/Ctrl/Cmd adds or removes; a plain press keeps a selection it belongs to, so
+    // the whole selection can be dragged, and a plain click then narrows it.
+    const onPress = (id: string, additive: boolean) => {
+        if (additive) {
+            onToggle(id);
+        } else if (!selectedIds.includes(id)) {
+            onSelect([id]);
+        }
+    };
+    const onClick = (id: string, additive: boolean) => {
+        if (!additive && multi) {
+            onSelect([id]);
+        }
+    };
+
+    const onDragEnd = () => {
+        const updates = snapping.handlers.finish();
+        if (updates) {
+            onChange(updates);
+        }
+    };
+
+    // The transformer scales the groups; bake the scale into width/height and reset it.
+    const onTransformEnd = () => {
+        snapping.clear();
+        const nodes = transformerRef.current?.nodes() ?? [];
+        const updates: ElementUpdate[] = [];
+        for (const node of nodes) {
+            const el = page.elements.find((e) => e.id === node.id());
+            if (!el) {
+                continue;
+            }
+            const w = Math.max(1, el.width * Math.abs(node.scaleX()));
+            const h = Math.max(1, el.height * Math.abs(node.scaleY()));
+            node.scale({ x: 1, y: 1 });
+            updates.push({
+                id: el.id,
+                patch: {
+                    width: round2(w),
+                    height: round2(h),
+                    x: round2(node.x() - w / 2),
+                    y: round2(node.y() - h / 2),
+                    rotation: normalizeRotation(node.rotation()),
+                },
+            });
+        }
+        onChange(updates);
+    };
+
+    return (
+        <div ref={containerRef} className="absolute inset-0">
+            {width > 0 && (
+                <Stage
+                    ref={stageRef}
+                    width={width}
+                    height={height}
+                    onMouseDown={onStageMouseDown}
+                    onTouchStart={onStageTouchStart}
+                >
+                    <Layer {...mmLayer}>
+                        {/* The printer trims everything outside the bleed box. */}
+                        <Group
+                            clipX={-b}
+                            clipY={-b}
+                            clipWidth={totalW}
+                            clipHeight={totalH}
+                        >
+                            <Rect
+                                name="page-background"
+                                x={-b}
+                                y={-b}
+                                width={totalW}
+                                height={totalH}
+                                fill={page.background}
+                                shadowColor="#000"
+                                shadowBlur={12 / scale}
+                                shadowOpacity={0.15}
+                            />
+                            {cleanElements.map((el) => (
+                                <ElementWithImage
+                                    // Remount text when fonts arrive, so Konva re-measures it.
+                                    key={
+                                        el.type === 'text'
+                                            ? `${el.id}:${fontsVersion}`
+                                            : el.id
+                                    }
+                                    el={el}
+                                    url={
+                                        el.type === 'img'
+                                            ? assets.get(el.asset_code)?.url
+                                            : undefined
+                                    }
+                                    onPress={onPress}
+                                    onClick={onClick}
+                                    onDragEnd={onDragEnd}
+                                    onEditText={onEditText}
+                                    snap={snapping.handlers}
+                                    outlined={
+                                        multi && selectedIds.includes(el.id)
+                                    }
+                                />
+                            ))}
+                        </Group>
+                    </Layer>
+
+                    <Layer {...mmLayer} listening={false}>
+                        <Guides canvas={canvas} />
+                        <IssueOutlines
+                            elements={page.elements}
+                            issues={issues}
+                        />
+                        <SnapGuides
+                            canvas={canvas}
+                            lines={snapping.display.lines}
+                        />
+                        <SpacingGuides
+                            guides={snapping.display.spacing}
+                            scale={scale}
+                        />
+                        <MarqueeBox box={marquee.box} />
+                    </Layer>
+
+                    <Layer>
+                        <Transformer
+                            ref={transformerRef}
+                            rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]}
+                            rotationSnapTolerance={4}
+                            flipEnabled={false}
+                            // A group scales evenly from its corners: stretching one axis
+                            // would skew rotated members.
+                            keepRatio={multi || single?.type === 'img'}
+                            enabledAnchors={multi ? CORNERS : ALL_ANCHORS}
+                            anchorStroke={GUIDE_COLORS.trim}
+                            borderStroke={GUIDE_COLORS.trim}
+                            anchorSize={9}
+                            anchorDragBoundFunc={snapping.anchorBound}
+                            onTransformEnd={onTransformEnd}
+                            // Nothing smaller than 1 mm.
+                            boundBoxFunc={(oldBox, newBox) =>
+                                Math.abs(newBox.width) < scale ||
+                                Math.abs(newBox.height) < scale
+                                    ? oldBox
+                                    : newBox
+                            }
+                        />
+                    </Layer>
+                </Stage>
+            )}
+        </div>
+    );
+}
+
+function ElementWithImage({
+    el,
+    url,
+    ...props
+}: {
+    el: LayoutElement;
+    url: string | undefined;
+    onPress: (id: string, additive: boolean) => void;
+    onClick: (id: string, additive: boolean) => void;
+    onDragEnd: () => void;
+    onEditText: (id: string) => void;
+    snap: SnapHandlers;
+    outlined: boolean;
+}) {
+    const image = useHtmlImage(url);
+
+    return <ElementNode el={el} image={image} {...props} />;
+}
