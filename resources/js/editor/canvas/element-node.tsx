@@ -115,11 +115,17 @@ function RectContent({ el }: { el: RectElement }) {
 }
 
 function TextContent({ el }: { el: TextElement }) {
+    // Convert pt → mm → px (1 pt = 25.4/72 mm, then mmToPx)
+    const fontSizePx = mmToPx(el.font_size_pt * PT_TO_MM);
+    const letterSpacingPx = mmToPx(el.letter_spacing_mm);
+
     console.log('=== TextContent render ===', {
         id: el.id,
         text: el.text,
         fontFamily: el.font_family,
-        fontSize: el.font_size_pt * PT_TO_MM,
+        fontSizePt: el.font_size_pt,
+        fontSizeMm: el.font_size_pt * PT_TO_MM,
+        fontSizePx,
         color: el.color,
     });
 
@@ -128,12 +134,12 @@ function TextContent({ el }: { el: TextElement }) {
             width={el.width}
             text={el.text}
             fontFamily={el.font_family}
-            fontSize={el.font_size_pt * PT_TO_MM}
+            fontSize={fontSizePx}
             fontStyle={`${el.font_style === 'italic' ? 'italic ' : ''}${el.font_weight}`}
             fill={el.color}
             align={el.align}
             lineHeight={el.line_height}
-            letterSpacing={el.letter_spacing_mm}
+            letterSpacing={letterSpacingPx}
             wrap="word"
             listening={false}
         />

@@ -491,9 +491,11 @@ final class HtmlLayoutService implements LayoutGenerator
             $mockData = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
             Log::error('DEBUG: decoded json, keys = ' . implode(',', array_keys($mockData)));
 
-            // Support URL param or env var to select mock design
-            $designKey = env('MOCK_DESIGN', 'html_design_1');
-            Log::error('DEBUG: loading mock design: ' . $designKey);
+            // Support query param (dev/local) → env var → default
+            // Usage: /editor?mock=golden_business_card or env('MOCK_DESIGN')
+            $designKey = request()->query('mock') ?? env('MOCK_DESIGN', 'html_design_1');
+            $source = request()->query('mock') ? 'query param' : (env('MOCK_DESIGN') ? 'env var' : 'default');
+            Log::error('DEBUG: loading mock design: ' . $designKey . ' (from ' . $source . ')');
 
             $response = $mockData[$designKey] ?? null;
             Log::error('DEBUG: response = ' . ($response ? 'found' : 'null'));

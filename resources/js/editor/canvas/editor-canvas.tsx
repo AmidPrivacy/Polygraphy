@@ -276,7 +276,7 @@ export default function EditorCanvas({
                                     el={el}
                                     url={
                                         (el.type === 'img' || el.type === 'image')
-                                            ? assets.get(el.asset_code)?.url
+                                            ? assets.get(el.asset_code)?.url || getPlaceholderImageUrl(el.asset_code)
                                             : undefined
                                     }
                                     onPress={onPress}
@@ -356,4 +356,13 @@ function ElementWithImage({
     const image = useHtmlImage(url);
 
     return <ElementNode el={el} image={image} {...props} />;
+}
+
+function getPlaceholderImageUrl(assetCode: string | undefined): string | undefined {
+    // Map common asset codes to placeholder images for mock/dev mode
+    const placeholders: Record<string, string> = {
+        img_1: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22500%22%3E%3Crect fill=%22%23E0E7FF%22 width=%22400%22 height=%22500%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2232%22 fill=%22%236366F1%22 text-anchor=%22middle%22 dy=%22.3em%22%3EPortrait%3C/text%3E%3C/svg%3E',
+        img_2: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%23E0E7FF%22 width=%22200%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2224%22 fill=%22%236366F1%22 text-anchor=%22middle%22 dy=%22.3em%22%3ELogo%3C/text%3E%3C/svg%3E',
+    };
+    return placeholders[assetCode || ''];
 }
