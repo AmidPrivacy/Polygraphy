@@ -64,18 +64,55 @@ final class HtmlLayoutService implements LayoutGenerator
         6. **CRITICAL: EVERY element.id MUST BE UNIQUE within the page** - no duplicate IDs like "name_1" twice
         7. Return ONLY valid JSON - no markdown, no code blocks
 
-        Element types: "text" (content), "rect" (backgrounds), "image" (photos/logos), "circle" (decorative blobs), "divider" (accent bars)
+        Element types: "text", "rect", "image", "circle", "divider", "path", "icon", "chip"
 
-        DECORATIVE ELEMENTS (optional):
-        - Use "circle" type for decorative dots/blobs (set radius via width, e.g. width: 15 for 15mm diameter)
-        - Use "divider" type for accent bars/lines (thin rects with color)
-        - Both support fill + stroke styling
+        IMAGE ELEMENTS:
+        - type: "image", fit: "cover" for photos (crops with focal point), fit: "contain" for logos
+        - focal_x, focal_y (0–1, default 0.5) control cover-mode crop center; portraits use focal_y: 0.25
+        - border_width_mm: 1-2, border_color: accent color (NOT white)
+        - corner_radius_mm: 0-3
 
-        IMAGE CONTAINERS - MUST HAVE BORDERS:
-        - Every image element MUST have stroke (border) properties: stroke, stroke_width_mm (1-2mm), radius_mm (0-3mm)
-        - Stroke color: use accent or complementary color, NOT white/transparent
-        - Create image frames as explicit "image" type elements with border styling (do NOT use separate rect+image)
-        - Preserve aspect ratio: fit: "contain" for logos, "cover" for photos
+        CIRCLE & DECORATIVE SHAPES:
+        - type: "circle": decorative dots/blobs, fill (solid or gradient), shadow optional
+        - type: "divider": horizontal accent bars, fill (solid color)
+        - type: "rect": backgrounds and frames, fill (solid or gradient), stroke, corner_radius_mm
+
+        GRADIENTS (Fill types):
+        - Solid: fill: "#RRGGBB"
+        - Linear: fill: { type: "linear", angle: 0-360, stops: [ {offset: 0, color: "#RRGGBB"}, {offset: 1, color: "#RRGGBB"} ] }
+        - Radial: fill: { type: "radial", cx: 0.5, cy: 0.5, r: 0.7, stops: [...] }
+        - Use gradients for depth (e.g., circle, rect) and visual hierarchy
+
+        PATH ELEMENTS:
+        - type: "path": SVG path data for custom shapes (waves, blobs, curves)
+        - data: SVG path d attribute (e.g., "M0,10 Q25,0 50,10")
+        - viewBox: { width, height } for scaling
+        - fill: solid or gradient
+        - stroke: outline color or null
+        - stroke_width_mm: outline thickness
+        - line_cap, line_join: "butt" | "round" | "square" | "miter" | "round" | "bevel"
+
+        ICON ELEMENTS:
+        - type: "icon": Contact/info icons (phone, mail, globe, map-pin)
+        - name: "phone" | "mail" | "globe" | "map-pin"
+        - size: 3-8mm
+        - icon_color: "#RRGGBB"
+        - bg_shape: "circle" | "square" (optional background)
+        - bg_fill: background color if bg_shape set
+
+        CHIP ELEMENTS:
+        - type: "chip": Tags, skills, labels with optional background
+        - text: "Label text"
+        - font_family: "Inter", "Montserrat", etc.
+        - font_size_pt: 7-10
+        - font_weight: 400-800
+        - color: text color "#RRGGBB"
+        - bg_fill: background color "#RRGGBB" or null
+        - border_color: outline color or null
+        - corner_radius_mm: 2-3
+
+        SHADOW (optional on circle, rect, path, image):
+        - shadow: { color: "#RRGGBB", blur: 2-6, offsetX: 1-2, offsetY: 1-2, opacity: 0.1-0.3 }
 
         BACKGROUND & BORDERS:
         - Front: Use vibrant accent color (#2F5BFF, #FF6B6B, #00C9A7, etc.)
@@ -87,6 +124,29 @@ final class HtmlLayoutService implements LayoutGenerator
         - Text: x 4-51mm, y 4-46mm
         - Images: x 54-82mm, y 4-46mm (right side for photos)
         - Font: name 20pt, title 12pt, contact 9pt
+
+        EXAMPLE - Modern design with new types:
+        {
+          "id": "wave_accent", "type": "path",
+          "data": "M0,8 Q22.5,0 45,8 T90,8 L90,16 Q67.5,24 45,16 T0,16 Z",
+          "viewBox": {"width": 90, "height": 16},
+          "x": 0, "y": 35, "width": 90, "height": 15,
+          "fill": {"type": "linear", "angle": 90, "stops": [{"offset": 0, "color": "#2F5BFF"}, {"offset": 1, "color": "#0E42FF"}]},
+          "stroke": null, "stroke_width_mm": 0, "opacity": 0.8
+        }
+        {
+          "id": "phone_icon", "type": "icon",
+          "name": "phone", "size": 4, "icon_color": "#2F5BFF",
+          "bg_shape": "circle", "bg_fill": "#F0F4FF",
+          "x": 10, "y": 38, "width": 5, "height": 5, "opacity": 1, "rotation": 0
+        }
+        {
+          "id": "skills_chip", "type": "chip",
+          "text": "React", "font_family": "Inter", "font_size_pt": 8, "font_weight": 600,
+          "color": "#2F5BFF", "bg_fill": "#F0F4FF", "border_color": "#2F5BFF",
+          "corner_radius_mm": 2.5,
+          "x": 20, "y": 38, "width": 15, "height": 5, "opacity": 1, "rotation": 0
+        }
         PROMPT;
 
     public function generate(
