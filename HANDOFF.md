@@ -406,10 +406,23 @@ Phase 2.2 (image enhancements) ready to start."
 - Renders: PATH ✅, IMAGE ✅, TEXT ✅, CIRCLE ✅, DIVIDER ✅
 - Placeholders: CHIP ⏳, ICON ⏳
 
-## Debug Session - Critical Fixes Applied
+## Dev Session - Dev Tools & Testing
+
+### Dev Route for Mock Designs (#2)
+✅ New endpoint: `GET /dev/mock/{key}` (local env only)
+✅ Loads design from `storage/mock-api-responses.json[key]`
+✅ Auto-assigns to current browser session
+✅ Redirects to `/editor?design=ID`
+
+**Usage:**
+```
+http://localhost:8000/dev/mock/golden_business_card
+http://localhost:8000/dev/mock/html_design_20
+http://localhost:8000/dev/mock/html_design_1
+```
 
 ### Mock Design Loading (#1)
-✅ Query param support: `/editor?mock=design_key` (no restart needed)
+✅ Query param support: `/editor?mock=design_key` (no restart needed, used for AI generation)
 ✅ Fallback chain: query param → env('MOCK_DESIGN') → 'html_design_1'
 ✅ Elements preserved from mock (not cleared in mock mode)
 
@@ -429,8 +442,9 @@ Phase 2.2 (image enhancements) ready to start."
 ## Document Version
 
 - **Created:** 2026-12-18
-- **Last Updated:** 2026-12-18 (Session 5 - Debug & Fixes)
-- **Status:** Phase 1 ✅ + Phase 2.1 ✅ + Phase 2.2 ✅ + Bugs 1-5 ✅ + Verification ✅ + Debug ✅
-- **Build:** ✓ 2.49s, TS: 34 (baseline maintained)
-- **Commits:** 15 total (Session 5: 1 verification, 1 debug+golden, 1 final debug fixes)
-- **Next:** Phase 2.3 (text fonts & transforms) + Phase 2.4 (chip/icon renderers)
+- **Last Updated:** 2026-12-18 (Session 5 Complete - Debug, Dev Tools, Testing Ready)
+- **Status:** Phase 1 ✅ + Phase 2.1 ✅ + Phase 2.2 ✅ + Bugs 1-5 ✅ + Verification ✅ + Debug & Dev ✅
+- **Build:** ✓ 2.47s, TS: 34 (baseline maintained)
+- **Commits:** 18 total (Session 5: 10 commits - Bug #5 fixes, verification, debug, golden card, dev route)
+- **Dev Tools:** `/dev/mock/{key}` route for instant design testing
+- **Next:** Test designs with dev route → Phase 2.3 (text fonts) → Phase 2.4 (chip/icon renderers)
