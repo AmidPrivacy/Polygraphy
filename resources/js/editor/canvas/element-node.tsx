@@ -1,3 +1,4 @@
+import React from 'react';
 import type { KonvaEventObject } from 'konva/lib/Node';
 import { Circle, Group, Image as KonvaImage, Path, Rect, Text } from 'react-konva';
 import { PT_TO_MM } from '../geometry';
@@ -15,6 +16,7 @@ import type { SnapHandlers } from './use-snapping';
 interface Props {
     el: LayoutElement;
     image: HTMLImageElement | null;
+    url?: string;
     /** `additive`: Shift, Ctrl or Cmd was held. */
     onPress: (id: string, additive: boolean) => void;
     onClick: (id: string, additive: boolean) => void;
@@ -36,6 +38,7 @@ const isAdditive = (e: MouseEvent | TouchEvent) =>
 export function ElementNode({
     el,
     image,
+    url,
     onPress,
     onClick,
     onDragEnd,
@@ -76,7 +79,7 @@ export function ElementNode({
             {el.type === 'path' && <PathContent el={el} />}
             {el.type === 'circle' && <CircleContent el={el} />}
             {el.type === 'divider' && <DividerContent el={el} />}
-            {el.type === 'img' && <ImageContent el={el} image={image} />}
+            {el.type === 'img' && <ImageContent el={el} image={image} url={url} />}
             {outlined && (
                 <Rect
                     width={el.width}
@@ -138,17 +141,35 @@ function TextContent({ el }: { el: TextElement }) {
 function ImageContent({
     el,
     image,
+    url,
 }: {
     el: ImageElement;
     image: HTMLImageElement | null;
+    url?: string;
 }) {
+    // Load image from URL if not preloaded
+    const [loadedImage, setLoadedImage] = React.useState<HTMLImageElement | null>(image);
+    React.useEffect(() => {
+        if (image) {
+            setLoadedImage(image);
+            return;
+        }
+        if (!url) {
+            setLoadedImage(null);
+            return;
+        }
+        const img = new Image();
+        img.src = url;
+        img.onload = () => setLoadedImage(img);
+        img.onerror = () => setLoadedImage(null);
+    }, [image, url]);
     const borderWidthPx = mmToPx(el.border_width_mm ?? 0);
     const cornerRadiusPx = mmToPx(el.corner_radius_mm ?? 0);
     const focalX = el.focal_x ?? 0.5;
     const focalY = el.focal_y ?? 0.5;
     const fit = el.fit || 'cover';
 
-    if (!image) {
+    if (!loadedImage) {
         return (
             <>
                 <Rect
@@ -176,8 +197,8 @@ function ImageContent({
         );
     }
 
-    const iw = image.naturalWidth;
-    const ih = image.naturalHeight;
+    const iw = loadedImage?.naturalWidth || el.width;
+    const ih = loadedImage?.naturalHeight || el.height;
 
     if (fit === 'cover') {
         const scale = Math.max(el.width / iw, el.height / ih);
@@ -189,7 +210,7 @@ function ImageContent({
         return (
             <>
                 <KonvaImage
-                    image={image}
+                    image={loadedImage}
                     width={el.width}
                     height={el.height}
                     cornerRadius={cornerRadiusPx}
@@ -224,7 +245,7 @@ function ImageContent({
         return (
             <>
                 <KonvaImage
-                    image={image}
+                    image={loadedImage}
                     x={(el.width - w) / 2}
                     y={(el.height - h) / 2}
                     width={w}
@@ -256,7 +277,7 @@ function ImageContent({
     return (
         <>
             <KonvaImage
-                image={image}
+                image={loadedImage}
                 width={el.width}
                 height={el.height}
                 cornerRadius={cornerRadiusPx}
