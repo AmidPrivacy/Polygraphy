@@ -295,9 +295,26 @@ Phase 2.2 (image enhancements) ready to start."
 
 ---
 
+## Notes for Next Session
+
+### Session 2 Status
+- Attempted to start Phase 2.2 (Image) but context running critically low (~36k tokens)
+- types.ts requires re-application of schema changes (new element types got reverted)
+- Recommendation: Next session should:
+  1. Read HANDOFF.md fully
+  2. Verify baseline (npm run build, tsc count = 39)
+  3. Re-check types.ts for schema changes (may need to re-apply Phase 1)
+  4. Then implement Phase 2.2 from scratch with fresh context
+
+### Critical Files to Re-Verify
+- `resources/js/editor/types.ts` - should have Fill/Gradient/Shadow/PathElement/etc.
+- `resources/js/editor/konva-helpers.ts` - should exist with toKonvaFill, migrateDesign
+- `resources/js/editor/use-editor-state.ts` - should import and call migrateDesign
+
 ## Document Version
 
 - **Created:** 2026-12-18
 - **Last Updated:** 2026-12-18
-- **Next Phase:** Image enhancements (Phase 2.2)
-- **Context Remaining:** ~40k tokens (time to handoff)
+- **Session 1 Status:** Phase 2.1 ✅ COMPLETE (paths + schema v2)
+- **Session 2 Status:** Phase 2.2 NOT STARTED (context limit)
+- **Context Remaining:** ~36k tokens (STOP - insufficient for Phase 2.2)
