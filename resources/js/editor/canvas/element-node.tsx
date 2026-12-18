@@ -139,12 +139,14 @@ function ImageContent({
     el,
     image,
 }: {
-    el: ImgElement;
+    el: ImageElement;
     image: HTMLImageElement | null;
 }) {
-    // Parse stroke properties for border frame
-    const hasStroke = el.stroke !== null && (el.stroke_width_mm ?? 0) > 0;
-    const strokeWidthPx = ((el.stroke_width_mm ?? 0) / 25.4) * 96; // mm to px at 96dpi
+    const borderWidthPx = mmToPx(el.border_width_mm ?? 0);
+    const cornerRadiusPx = mmToPx(el.corner_radius_mm ?? 0);
+    const focalX = el.focal_x ?? 0.5;
+    const focalY = el.focal_y ?? 0.5;
+    const fit = el.fit || 'cover';
 
     if (!image) {
         return (
@@ -153,19 +155,20 @@ function ImageContent({
                     width={el.width}
                     height={el.height}
                     fill="#E5E7EB"
-                    stroke="#9CA3AF"
+                    stroke="#D1D5DB"
                     strokeWidth={1}
                     strokeScaleEnabled={false}
-                    dash={[4, 4]}
+                    cornerRadius={cornerRadiusPx}
                     listening={false}
                 />
-                {hasStroke && (
+                {borderWidthPx > 0 && (
                     <Rect
                         width={el.width}
                         height={el.height}
-                        stroke={el.stroke}
-                        strokeWidth={strokeWidthPx}
+                        stroke={el.border_color || '#FFFFFF'}
+                        strokeWidth={borderWidthPx}
                         strokeScaleEnabled={false}
+                        cornerRadius={cornerRadiusPx}
                         listening={false}
                     />
                 )}
@@ -176,10 +179,12 @@ function ImageContent({
     const iw = image.naturalWidth;
     const ih = image.naturalHeight;
 
-    if (el.fit === 'cover') {
+    if (fit === 'cover') {
         const scale = Math.max(el.width / iw, el.height / ih);
         const cropW = el.width / scale;
         const cropH = el.height / scale;
+        const cropX = Math.max(0, Math.min(iw - cropW, focalX * iw - cropW / 2));
+        const cropY = Math.max(0, Math.min(ih - cropH, focalY * ih - cropH / 2));
 
         return (
             <>
@@ -187,50 +192,90 @@ function ImageContent({
                     image={image}
                     width={el.width}
                     height={el.height}
-                    crop={{
-                        x: (iw - cropW) / 2,
-                        y: (ih - cropH) / 2,
-                        width: cropW,
-                        height: cropH,
-                    }}
+                    cornerRadius={cornerRadiusPx}
+                    crop={{ x: cropX, y: cropY, width: cropW, height: cropH }}
                     listening={false}
+                    shadowColor={el.shadow?.color || undefined}
+                    shadowBlur={el.shadow ? mmToPx(el.shadow.blur) : 0}
+                    shadowOffset={el.shadow ? { x: mmToPx(el.shadow.offsetX), y: mmToPx(el.shadow.offsetY) } : undefined}
+                    shadowOpacity={el.shadow?.opacity}
                 />
-                {hasStroke && (
+                {borderWidthPx > 0 && (
                     <Rect
                         width={el.width}
                         height={el.height}
-                        stroke={el.stroke}
-                        strokeWidth={strokeWidthPx}
+                        stroke={el.border_color || '#FFFFFF'}
+                        strokeWidth={borderWidthPx}
                         strokeScaleEnabled={false}
+                        cornerRadius={cornerRadiusPx}
                         listening={false}
+                        fill="transparent"
                     />
                 )}
             </>
         );
     }
 
-    const scale = Math.min(el.width / iw, el.height / ih);
-    const w = iw * scale;
-    const h = ih * scale;
+    if (fit === 'contain') {
+        const scale = Math.min(el.width / iw, el.height / ih);
+        const w = iw * scale;
+        const h = ih * scale;
 
+        return (
+            <>
+                <KonvaImage
+                    image={image}
+                    x={(el.width - w) / 2}
+                    y={(el.height - h) / 2}
+                    width={w}
+                    height={h}
+                    cornerRadius={cornerRadiusPx}
+                    listening={false}
+                    shadowColor={el.shadow?.color || undefined}
+                    shadowBlur={el.shadow ? mmToPx(el.shadow.blur) : 0}
+                    shadowOffset={el.shadow ? { x: mmToPx(el.shadow.offsetX), y: mmToPx(el.shadow.offsetY) } : undefined}
+                    shadowOpacity={el.shadow?.opacity}
+                />
+                {borderWidthPx > 0 && (
+                    <Rect
+                        width={el.width}
+                        height={el.height}
+                        stroke={el.border_color || '#FFFFFF'}
+                        strokeWidth={borderWidthPx}
+                        strokeScaleEnabled={false}
+                        cornerRadius={cornerRadiusPx}
+                        listening={false}
+                        fill="transparent"
+                    />
+                )}
+            </>
+        );
+    }
+
+    // fill: stretch to frame
     return (
         <>
             <KonvaImage
                 image={image}
-                x={(el.width - w) / 2}
-                y={(el.height - h) / 2}
-                width={w}
-                height={h}
+                width={el.width}
+                height={el.height}
+                cornerRadius={cornerRadiusPx}
                 listening={false}
+                shadowColor={el.shadow?.color || undefined}
+                shadowBlur={el.shadow ? mmToPx(el.shadow.blur) : 0}
+                shadowOffset={el.shadow ? { x: mmToPx(el.shadow.offsetX), y: mmToPx(el.shadow.offsetY) } : undefined}
+                shadowOpacity={el.shadow?.opacity}
             />
-            {hasStroke && (
+            {borderWidthPx > 0 && (
                 <Rect
                     width={el.width}
                     height={el.height}
-                    stroke={el.stroke}
-                    strokeWidth={strokeWidthPx}
+                    stroke={el.border_color || '#FFFFFF'}
+                    strokeWidth={borderWidthPx}
                     strokeScaleEnabled={false}
+                    cornerRadius={cornerRadiusPx}
                     listening={false}
+                    fill="transparent"
                 />
             )}
         </>
