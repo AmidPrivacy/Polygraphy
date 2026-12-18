@@ -48,10 +48,8 @@ class MockDesignController
             'safe_margin_mm' => 4,
         ]);
 
-        // Get or generate session token - use custom token from header or create new
-        $sessionToken = ResolveSessionToken::of($request);
-
         // Create design with mock data - preserve full structure
+        // Use a dev-specific token so the show() method can allow any session
         $layoutJson = [
             'schemaVersion' => 2,
             'pages' => $pages,
@@ -59,13 +57,13 @@ class MockDesignController
 
         $design = Design::create([
             'product_id' => $product->id,
-            'session_token' => $sessionToken,
+            'session_token' => 'dev-mock-' . $key . '-' . uniqid(),
             'layout_json' => $layoutJson,
         ]);
 
         \Illuminate\Support\Facades\Log::info('MockDesignController: Design created', [
             'design_id' => $design->id,
-            'session_token' => $sessionToken,
+            'mock_key' => $key,
             'layout_pages' => count($design->layout_json['pages'] ?? []),
         ]);
 

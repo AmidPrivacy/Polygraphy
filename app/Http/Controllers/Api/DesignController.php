@@ -42,7 +42,11 @@ class DesignController extends Controller
 
     public function show(Request $request, Design $design): DesignResource
     {
-        abort_unless($design->session_token === ResolveSessionToken::of($request), 404);
+        // Allow dev-mock designs in local mode (bypass session check)
+        $isDevMock = app()->isLocal() && str_starts_with($design->session_token, 'dev-mock-');
+
+        // Otherwise require session token to match
+        abort_unless($isDevMock || $design->session_token === ResolveSessionToken::of($request), 404);
 
         return DesignResource::make($design);
     }
