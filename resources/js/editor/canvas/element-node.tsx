@@ -129,6 +129,22 @@ function TextContent({ el }: { el: TextElement }) {
         displayText = el.text.toLocaleLowerCase('az');
     }
 
+    // DEBUG: Log all conversions for text rendering analysis
+    if (el.id.includes('name') || el.id.includes('role')) {
+        const expectedPx = {
+            x_px: el.x * (96 / 25.4),
+            y_px: el.y * (96 / 25.4),
+            width_px: widthPx,
+            font_size_px: fontSizePx,
+            letter_spacing_px: letterSpacingPx,
+        };
+        console.log(`=== TEXT DEBUG: ${el.id} ===`, {
+            stored_mm: { x: el.x, y: el.y, width: el.width, font_size_pt: el.font_size_pt, letter_spacing_mm: el.letter_spacing_mm, align: el.align },
+            expected_px: expectedPx,
+            align: el.align,
+        });
+    }
+
     return (
         <Text
             width={widthPx}
