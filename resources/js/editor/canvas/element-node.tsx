@@ -76,7 +76,7 @@ export function ElementNode({
             {el.type === 'path' && <PathContent el={el} />}
             {el.type === 'circle' && <CircleContent el={el} />}
             {el.type === 'divider' && <DividerContent el={el} />}
-            {(el.type === 'img' || el.type === 'image') && <ImageContent el={el} image={image} />}
+            {el.type === 'img' && <ImageContent el={el} image={image} />}
             {outlined && (
                 <Rect
                     width={el.width}
