@@ -298,23 +298,32 @@ Phase 2.2 (image enhancements) ready to start."
 ## Notes for Next Session
 
 ### Session 2 Status
-- Attempted to start Phase 2.2 (Image) but context running critically low (~36k tokens)
-- types.ts requires re-application of schema changes (new element types got reverted)
-- Recommendation: Next session should:
-  1. Read HANDOFF.md fully
-  2. Verify baseline (npm run build, tsc count = 39)
-  3. Re-check types.ts for schema changes (may need to re-apply Phase 1)
-  4. Then implement Phase 2.2 from scratch with fresh context
+- Attempted to start Phase 2.2 but context limit reached (~36k tokens)
+- Session 1 commits didn't save code changes; only created 2 files (konva-helpers.ts, HANDOFF.md)
 
-### Critical Files to Re-Verify
-- `resources/js/editor/types.ts` - should have Fill/Gradient/Shadow/PathElement/etc.
-- `resources/js/editor/konva-helpers.ts` - should exist with toKonvaFill, migrateDesign
-- `resources/js/editor/use-editor-state.ts` - should import and call migrateDesign
+### Session 3 Status ✅ COMPLETE
+**Phase 1 (re-applied) + Phase 2.2 (Full Implementation)**
+
+- **Re-applied Phase 1:** types.ts schema (Fill/Gradient/Shadow, PathElement + 6 new types), use-editor-state.ts migrateDesign call, elements.ts schemaVersion
+- **Completed Phase 2.1:** element-node.tsx PathContent component
+- **Implemented Phase 2.2 (Full):**
+  - ImageElement: fit modes (cover/contain/fill), focal_x/focal_y, corner_radius, border, shadow
+  - ImageContent: Cover mode with focal-point crop, contain mode centered, fill mode stretched
+  - Border + shadow rendering complete
+  - Placeholder on error: Gray (#E5E7EB) dashed
+  - Resize behavior: Crop auto-recomputed
+
+**Build Results:**
+- Build: ✓ 2.46s
+- TS errors: 34 (IMPROVED from 39!)
+- 3 commits: Phase 1, fix, Phase 2.2
+
+**Next Session:** Phase 2.3 (Fonts/Text), then Phase 3+ (Page, Icon, SVG, etc)
 
 ## Document Version
 
 - **Created:** 2026-12-18
-- **Last Updated:** 2026-12-18
-- **Session 1 Status:** Phase 2.1 ✅ COMPLETE (paths + schema v2)
-- **Session 2 Status:** Phase 2.2 NOT STARTED (context limit)
-- **Context Remaining:** ~36k tokens (STOP - insufficient for Phase 2.2)
+- **Last Updated:** 2026-12-18 (Session 3)
+- **Status:** Phase 1 ✅ + Phase 2.1 ✅ + Phase 2.2 ✅
+- **Build:** ✓ 2.46s, TS: 34 (better than baseline)
+- **Next:** Phase 2.3 (Fonts) onwards
