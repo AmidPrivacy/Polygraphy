@@ -439,12 +439,52 @@ http://localhost:8000/dev/mock/html_design_1
 ✅ Improved fill type checking in toKonvaFill
 ✅ Gradients now render with correct colors (not black fallback)
 
+## Session 5 Late - Text Rendering Issue Found
+
+### Golden Card Front - Rendering Bugs (Unresolved)
+Symptoms observed when testing `/dev/mock/golden_business_card`:
+- **Text size:** Still ~3× too large (name fills most of card, should be proportional)
+- **Letter spacing:** Still huge/exaggerated
+- **Text alignment:** Text now starts at center and overflows right edge (changed behavior after width fix)
+- **Logo:** Still not rendering (asset_code: "img_2" exists in mock, but doesn't appear)
+- **Paths & gradients:** ✅ Render correctly
+- **Overall layout:** ✅ Elements load, canvas renders
+
+### Changes Made to Text Renderer
+**File:** `resources/js/editor/canvas/element-node.tsx` (TextContent function)
+
+Changes applied:
+1. **Width conversion:** `widthPx = mmToPx(el.width)` to convert text box width from mm to px
+   - Expected to fix character-by-character wrapping
+   - **Result:** Text still wrong size, now centers and overflows
+   
+2. **textTransform support:** Added `text_transform?: 'uppercase' | 'lowercase'` to TextElement
+   - Implemented `toLocaleUpperCase('az')` for Azerbaijani locale
+   - Expected: "AMİD HAQVERDİYEV" with proper Turkish uppercase
+   - Status: Code ready but not tested on mock
+
+### Root Cause Analysis Needed (Next Session)
+Possible issues:
+1. Mock data font_size_pt values are wrong (11.1 pt ≠ 3.9 mm visually)
+2. Text width conversion broke alignment (now centered instead of left-aligned)
+3. Konva Text rendering differs from expected (scaling/wrapping behavior)
+4. Letter spacing double-conversion (mm→px twice?)
+5. Logo not rendering: check if placeholder URL mapping fails or image element has issue
+
+### Investigation Path for Next Session
+- Check exact font size with browser DevTools (measure rendered text)
+- Compare golden_business_card mock font_size_pt vs reference HTML mm values
+- Verify text width, alignment, wrap behavior with minimal test case
+- Check if logo element loads image URL or fails silently
+- Compare with working design_1 to isolate what's different
+
 ## Document Version
 
 - **Created:** 2026-12-18
-- **Last Updated:** 2026-12-18 (Session 5 Complete - Debug, Dev Tools, Testing Ready)
-- **Status:** Phase 1 ✅ + Phase 2.1 ✅ + Phase 2.2 ✅ + Bugs 1-5 ✅ + Verification ✅ + Debug & Dev ✅
-- **Build:** ✓ 2.47s, TS: 34 (baseline maintained)
-- **Commits:** 18 total (Session 5: 10 commits - Bug #5 fixes, verification, debug, golden card, dev route)
-- **Dev Tools:** `/dev/mock/{key}` route for instant design testing
-- **Next:** Test designs with dev route → Phase 2.3 (text fonts) → Phase 2.4 (chip/icon renderers)
+- **Last Updated:** 2026-12-18 (Session 5 Final - Text Renderer Issue Documented)
+- **Status:** Phase 1 ✅ + Phase 2.1 ✅ + Phase 2.2 ✅ + Bugs 1-5 ⚠️ (text rendering needs debug)
+- **Build:** ✓ 2.42s, TS: 35 (text_transform added to schema)
+- **Commits:** 25 total (Session 5: dev route, mock fixes, normalizeLayout fix, text rendering)
+- **Dev Tools:** `/dev/mock/{key}` route working (design loads, renders, but text sizing broken)
+- **Known Issues:** Golden card front text 3× too large, letter spacing huge, logo missing
+- **Next:** Debug text rendering (font size units, width conversion, alignment), fix page background gradients, verify path data
