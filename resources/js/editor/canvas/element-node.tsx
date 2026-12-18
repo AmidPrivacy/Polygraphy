@@ -80,6 +80,8 @@ export function ElementNode({
             {el.type === 'circle' && <CircleContent el={el} />}
             {el.type === 'divider' && <DividerContent el={el} />}
             {el.type === 'img' && <ImageContent el={el} image={image} url={url} />}
+            {el.type === 'icon' && <IconPlaceholder el={el} />}
+            {el.type === 'chip' && <ChipPlaceholder el={el} />}
             {outlined && (
                 <Rect
                     width={el.width}
@@ -378,6 +380,37 @@ function PathContent({ el }: { el: PathElement }) {
             lineCap={el.line_cap || 'butt'}
             lineJoin={el.line_join || 'miter'}
             listening={true}
+        />
+    );
+}
+
+function IconPlaceholder({ el }: { el: any }) {
+    // Placeholder for icon element - renders light box until full renderer implemented
+    return (
+        <Rect
+            width={el.width}
+            height={el.height}
+            fill="#E8EAF6"
+            stroke="#C5CFEB"
+            strokeWidth={1}
+            strokeScaleEnabled={false}
+            listening={false}
+        />
+    );
+}
+
+function ChipPlaceholder({ el }: { el: any }) {
+    // Placeholder for chip element - renders light rounded box until full renderer implemented
+    return (
+        <Rect
+            width={el.width}
+            height={el.height}
+            fill="#F5F5F5"
+            stroke="#D0D0D0"
+            strokeWidth={1}
+            cornerRadius={el.corner_radius_mm ? mmToPx(el.corner_radius_mm) : 2}
+            strokeScaleEnabled={false}
+            listening={false}
         />
     );
 }
