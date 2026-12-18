@@ -1,6 +1,7 @@
 import { useMemo, useReducer } from 'react';
 import type { ElementUpdate } from './align';
 import { nextId, normalizeLayout } from './elements';
+import { migrateDesign } from './konva-helpers';
 import { MAX_ELEMENTS_PER_PAGE } from './types';
 import type {
     Design,
@@ -182,7 +183,8 @@ export function reducer(state: EditorState, action: EditorAction): EditorState {
 
 function apply(state: EditorState, action: EditorAction): EditorState {
     if (action.type === 'load') {
-        const layout = normalizeLayout(action.layout);
+        const migratedLayout = migrateDesign(action.layout);
+        const layout = normalizeLayout(migratedLayout);
         const title = action.design?.title ?? '';
 
         return {

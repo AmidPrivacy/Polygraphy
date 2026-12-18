@@ -1,4 +1,5 @@
 import { round2 } from './geometry';
+import { LAYOUT_SCHEMA_VERSION } from './types';
 import type {
     Asset,
     Canvas,
@@ -27,6 +28,7 @@ export function blankLayout(product: Product, pageCount: 1 | 2): Layout {
     return {
         version: 1,
         unit: 'mm',
+        schemaVersion: LAYOUT_SCHEMA_VERSION,
         canvas: canvasOf(product),
         pages: sides.map((side) => ({
             side,

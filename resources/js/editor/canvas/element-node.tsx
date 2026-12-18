@@ -1,9 +1,11 @@
 import type { KonvaEventObject } from 'konva/lib/Node';
-import { Circle, Group, Image as KonvaImage, Rect, Text } from 'react-konva';
+import { Circle, Group, Image as KonvaImage, Path, Rect, Text } from 'react-konva';
 import { PT_TO_MM } from '../geometry';
+import { mmToPx, toKonvaFill, toKonvaStroke } from '../konva-helpers';
 import type {
     ImgElement,
     LayoutElement,
+    PathElement,
     RectElement,
     TextElement,
 } from '../types';
@@ -71,6 +73,7 @@ export function ElementNode({
             <Rect width={el.width} height={el.height} fill="rgba(0,0,0,0)" />
             {el.type === 'rect' && <RectContent el={el} />}
             {el.type === 'text' && <TextContent el={el} />}
+            {el.type === 'path' && <PathContent el={el} />}
             {el.type === 'circle' && <CircleContent el={el} />}
             {el.type === 'divider' && <DividerContent el={el} />}
             {(el.type === 'img' || el.type === 'image') && <ImageContent el={el} image={image} />}
@@ -268,6 +271,35 @@ function DividerContent({ el }: { el: any }) {
             strokeWidth={hasStroke ? strokeWidthPx : 1}
             strokeScaleEnabled={false}
             listening={false}
+        />
+    );
+}
+
+function PathContent({ el }: { el: PathElement }) {
+    if (!el.data) return null;
+
+    const viewBox = el.viewBox || { width: el.width, height: el.height };
+    const scaleX = el.width / viewBox.width;
+    const scaleY = el.height / viewBox.height;
+
+    const fillProps = toKonvaFill(el.fill, viewBox.width, viewBox.height);
+    const strokeWidthPx = mmToPx(el.stroke_width_mm ?? 0);
+    const isStrokeOnly = !el.fill || el.fill === null;
+    const hitStrokeWidth = isStrokeOnly ? Math.max(10, strokeWidthPx) : strokeWidthPx;
+
+    return (
+        <Path
+            data={el.data}
+            scaleX={scaleX}
+            scaleY={scaleY}
+            {...fillProps}
+            stroke={el.stroke || undefined}
+            strokeWidth={strokeWidthPx}
+            strokeScaleEnabled={false}
+            hitStrokeWidth={hitStrokeWidth}
+            lineCap={el.line_cap || 'butt'}
+            lineJoin={el.line_join || 'miter'}
+            listening={true}
         />
     );
 }
