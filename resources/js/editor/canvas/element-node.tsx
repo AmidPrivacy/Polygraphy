@@ -305,8 +305,11 @@ function ImageContent({
 
 function CircleContent({ el }: { el: any }) {
     const hasStroke = el.stroke !== null && (el.stroke_width_mm ?? 0) > 0;
-    const strokeWidthPx = ((el.stroke_width_mm ?? 0) / 25.4) * 96;
-    const radius = (el.width ?? 20) / 2; // Use width as diameter
+    const strokeWidthPx = mmToPx(el.stroke_width_mm ?? 0);
+    const radius = (el.width ?? 20) / 2;
+
+    // Handle Fill type (solid, linear, radial gradients)
+    const fillProps = toKonvaFill(el.fill, el.width, el.height);
 
     return (
         <>
@@ -314,10 +317,14 @@ function CircleContent({ el }: { el: any }) {
                 x={radius}
                 y={radius}
                 radius={radius}
-                fill={el.fill || 'transparent'}
+                {...fillProps}
                 stroke={hasStroke ? el.stroke : undefined}
                 strokeWidth={hasStroke ? strokeWidthPx : 0}
                 strokeScaleEnabled={false}
+                shadowColor={el.shadow?.color}
+                shadowBlur={el.shadow ? mmToPx(el.shadow.blur) : 0}
+                shadowOffset={el.shadow ? { x: mmToPx(el.shadow.offsetX), y: mmToPx(el.shadow.offsetY) } : undefined}
+                shadowOpacity={el.shadow?.opacity}
                 listening={false}
             />
         </>
@@ -326,16 +333,21 @@ function CircleContent({ el }: { el: any }) {
 
 function DividerContent({ el }: { el: any }) {
     const hasStroke = el.stroke !== null && (el.stroke_width_mm ?? 0) > 0;
-    const strokeWidthPx = ((el.stroke_width_mm ?? 0) / 25.4) * 96;
+    const strokeWidthPx = mmToPx(el.stroke_width_mm ?? 0);
+    const fillProps = toKonvaFill(el.fill, el.width, el.height);
 
     return (
         <Rect
             width={el.width}
             height={el.height}
-            fill={el.fill || 'transparent'}
+            {...fillProps}
             stroke={hasStroke ? el.stroke : undefined}
             strokeWidth={hasStroke ? strokeWidthPx : 1}
             strokeScaleEnabled={false}
+            shadowColor={el.shadow?.color}
+            shadowBlur={el.shadow ? mmToPx(el.shadow.blur) : 0}
+            shadowOffset={el.shadow ? { x: mmToPx(el.shadow.offsetX), y: mmToPx(el.shadow.offsetY) } : undefined}
+            shadowOpacity={el.shadow?.opacity}
             listening={false}
         />
     );
