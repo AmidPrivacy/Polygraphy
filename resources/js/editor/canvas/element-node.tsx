@@ -118,21 +118,21 @@ function TextContent({ el }: { el: TextElement }) {
     // Convert pt → mm → px (1 pt = 25.4/72 mm, then mmToPx)
     const fontSizePx = mmToPx(el.font_size_pt * PT_TO_MM);
     const letterSpacingPx = mmToPx(el.letter_spacing_mm);
+    const widthPx = mmToPx(el.width);
 
-    console.log('=== TextContent render ===', {
-        id: el.id,
-        text: el.text,
-        fontFamily: el.font_family,
-        fontSizePt: el.font_size_pt,
-        fontSizeMm: el.font_size_pt * PT_TO_MM,
-        fontSizePx,
-        color: el.color,
-    });
+    // Apply textTransform if specified (render-time transformation)
+    let displayText = el.text;
+    if (el.text_transform === 'uppercase') {
+        // Use Azerbaijani locale for proper İ/i handling
+        displayText = el.text.toLocaleUpperCase('az');
+    } else if (el.text_transform === 'lowercase') {
+        displayText = el.text.toLocaleLowerCase('az');
+    }
 
     return (
         <Text
-            width={el.width}
-            text={el.text}
+            width={widthPx}
+            text={displayText}
             fontFamily={el.font_family}
             fontSize={fontSizePx}
             fontStyle={`${el.font_style === 'italic' ? 'italic ' : ''}${el.font_weight}`}

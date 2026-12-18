@@ -76,6 +76,7 @@ export interface TextElement extends BaseElement {
     font_size_pt: number;
     font_weight: FontWeight;
     font_style: 'normal' | 'italic';
+    text_transform?: 'none' | 'uppercase' | 'lowercase';
     color: Hex;
     align: 'left' | 'center' | 'right';
     line_height: number;
