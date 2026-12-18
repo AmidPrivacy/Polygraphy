@@ -271,7 +271,7 @@ export default function EditorCanvas({
                                     }
                                     el={el}
                                     url={
-                                        el.type === 'img'
+                                        (el.type === 'img' || el.type === 'image')
                                             ? assets.get(el.asset_code)?.url
                                             : undefined
                                     }

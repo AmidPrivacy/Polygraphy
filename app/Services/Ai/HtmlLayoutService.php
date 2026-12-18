@@ -64,7 +64,12 @@ final class HtmlLayoutService implements LayoutGenerator
         6. **CRITICAL: EVERY element.id MUST BE UNIQUE within the page** - no duplicate IDs like "name_1" twice
         7. Return ONLY valid JSON - no markdown, no code blocks
 
-        Element types: "text" (content), "rect" (shapes/backgrounds), "image" (photos/logos with built-in borders)
+        Element types: "text" (content), "rect" (backgrounds), "image" (photos/logos), "circle" (decorative blobs), "divider" (accent bars)
+
+        DECORATIVE ELEMENTS (optional):
+        - Use "circle" type for decorative dots/blobs (set radius via width, e.g. width: 15 for 15mm diameter)
+        - Use "divider" type for accent bars/lines (thin rects with color)
+        - Both support fill + stroke styling
 
         IMAGE CONTAINERS - MUST HAVE BORDERS:
         - Every image element MUST have stroke (border) properties: stroke, stroke_width_mm (1-2mm), radius_mm (0-3mm)

@@ -1,5 +1,5 @@
 import type { KonvaEventObject } from 'konva/lib/Node';
-import { Group, Image as KonvaImage, Rect, Text } from 'react-konva';
+import { Circle, Group, Image as KonvaImage, Rect, Text } from 'react-konva';
 import { PT_TO_MM } from '../geometry';
 import type {
     ImgElement,
@@ -71,6 +71,8 @@ export function ElementNode({
             <Rect width={el.width} height={el.height} fill="rgba(0,0,0,0)" />
             {el.type === 'rect' && <RectContent el={el} />}
             {el.type === 'text' && <TextContent el={el} />}
+            {el.type === 'circle' && <CircleContent el={el} />}
+            {el.type === 'divider' && <DividerContent el={el} />}
             {(el.type === 'img' || el.type === 'image') && <ImageContent el={el} image={image} />}
             {outlined && (
                 <Rect
@@ -229,5 +231,43 @@ function ImageContent({
                 />
             )}
         </>
+    );
+}
+
+function CircleContent({ el }: { el: any }) {
+    const hasStroke = el.stroke !== null && (el.stroke_width_mm ?? 0) > 0;
+    const strokeWidthPx = ((el.stroke_width_mm ?? 0) / 25.4) * 96;
+    const radius = (el.width ?? 20) / 2; // Use width as diameter
+
+    return (
+        <>
+            <Circle
+                x={radius}
+                y={radius}
+                radius={radius}
+                fill={el.fill || 'transparent'}
+                stroke={hasStroke ? el.stroke : undefined}
+                strokeWidth={hasStroke ? strokeWidthPx : 0}
+                strokeScaleEnabled={false}
+                listening={false}
+            />
+        </>
+    );
+}
+
+function DividerContent({ el }: { el: any }) {
+    const hasStroke = el.stroke !== null && (el.stroke_width_mm ?? 0) > 0;
+    const strokeWidthPx = ((el.stroke_width_mm ?? 0) / 25.4) * 96;
+
+    return (
+        <Rect
+            width={el.width}
+            height={el.height}
+            fill={el.fill || 'transparent'}
+            stroke={hasStroke ? el.stroke : undefined}
+            strokeWidth={hasStroke ? strokeWidthPx : 1}
+            strokeScaleEnabled={false}
+            listening={false}
+        />
     );
 }
