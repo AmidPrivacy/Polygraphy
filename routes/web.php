@@ -5,11 +5,17 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\TemplateController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Dev\MockDesignController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+
+// Dev: Load mock designs from mock-api-responses.json (local only)
+if (app()->isLocal()) {
+    Route::get('/dev/mock/{key}', [MockDesignController::class, 'create'])->name('dev.mock.create');
+}
 
 // Guests can design; the API identifies them by the X-Session-Token header.
 Route::inertia('editor', 'editor')->name('editor');
