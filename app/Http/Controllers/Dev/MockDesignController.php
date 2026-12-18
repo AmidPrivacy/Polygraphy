@@ -28,6 +28,14 @@ class MockDesignController
         }
 
         $response = $mockData[$key];
+        $pages = $response['pages'] ?? [];
+
+        \Illuminate\Support\Facades\Log::info('MockDesignController: Creating design from mock', [
+            'key' => $key,
+            'pages_count' => count($pages),
+            'page_0_elements' => count($pages[0]['elements'] ?? []) ?? 0,
+            'page_1_elements' => count($pages[1]['elements'] ?? []) ?? 0,
+        ]);
 
         // Get or create product
         $product = Product::first() ?? Product::create([
@@ -42,14 +50,22 @@ class MockDesignController
         // Create session token from current request
         $sessionToken = $request->session()->getId();
 
-        // Create design with mock data
+        // Create design with mock data - preserve full structure
+        $layoutJson = [
+            'schemaVersion' => 2,
+            'pages' => $pages,
+        ];
+
         $design = Design::create([
             'product_id' => $product->id,
             'session_token' => $sessionToken,
-            'layout_json' => [
-                'schemaVersion' => 2,
-                'pages' => $response['pages'] ?? [],
-            ],
+            'layout_json' => $layoutJson,
+        ]);
+
+        \Illuminate\Support\Facades\Log::info('MockDesignController: Design created', [
+            'design_id' => $design->id,
+            'session_token' => $sessionToken,
+            'layout_pages' => count($design->layout_json['pages'] ?? []),
         ]);
 
         return redirect("/editor?design={$design->id}");
