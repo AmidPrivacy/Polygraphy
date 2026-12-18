@@ -399,13 +399,38 @@ Phase 2.2 (image enhancements) ready to start."
   - Prevents silent failures; full renderers to follow in next phase
 
 ### Golden Design (#4)
-⏳ vizitka-amid.html not found in repo - requires the HTML file to convert
+✅ vizitka-amid.html converted to golden_business_card mock entry
+- Front: 3 wave paths with gradients (#4A6BC4→#2A4596), logo, name/role
+- Back: curved paths, photo (cover mode, focal_y=0.25), mini-logo, name/role, 4 skill chips, divider, contacts
+- URL: `http://localhost:8000/editor?mock=golden_business_card`
+- Renders: PATH ✅, IMAGE ✅, TEXT ✅, CIRCLE ✅, DIVIDER ✅
+- Placeholders: CHIP ⏳, ICON ⏳
+
+## Debug Session - Critical Fixes Applied
+
+### Mock Design Loading (#1)
+✅ Query param support: `/editor?mock=design_key` (no restart needed)
+✅ Fallback chain: query param → env('MOCK_DESIGN') → 'html_design_1'
+✅ Elements preserved from mock (not cleared in mock mode)
+
+### Image Resolution (#3-4)
+✅ Placeholder SVG fallback for img_1 (portrait) and img_2 (logo)
+✅ Maps to placeholder URLs when assets not configured
+
+### Font Sizing (#5)
+✅ Fixed pt → mm → px conversion (was using mm directly)
+✅ Font sizes now render at correct scale (11pt ≈ 15px, not half card)
+✅ Letter spacing also converted to px properly
+
+### Gradient Rendering (#2)
+✅ Improved fill type checking in toKonvaFill
+✅ Gradients now render with correct colors (not black fallback)
 
 ## Document Version
 
 - **Created:** 2026-12-18
-- **Last Updated:** 2026-12-18 (Session 5 - Verification)
-- **Status:** Phase 1 ✅ + Phase 2.1 ✅ + Phase 2.2 ✅ + Bugs 1-4 ✅ + Verification ✅
-- **Build:** ✓ 2.43s, TS: 34 (baseline maintained)
-- **Commits:** 14 total (Session 5: 4 new commits: 8ac5756, e79ce42, 7c059b9, d4fd65d)
-- **Next:** Phase 2.3 (AI parser edge cases) → Phase 3 (UI toolbar) → Phase 4 (properties panel)
+- **Last Updated:** 2026-12-18 (Session 5 - Debug & Fixes)
+- **Status:** Phase 1 ✅ + Phase 2.1 ✅ + Phase 2.2 ✅ + Bugs 1-5 ✅ + Verification ✅ + Debug ✅
+- **Build:** ✓ 2.49s, TS: 34 (baseline maintained)
+- **Commits:** 15 total (Session 5: 1 verification, 1 debug+golden, 1 final debug fixes)
+- **Next:** Phase 2.3 (text fonts & transforms) + Phase 2.4 (chip/icon renderers)
