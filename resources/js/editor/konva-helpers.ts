@@ -33,15 +33,18 @@ export function toKonvaFill(
         return { fill };
     }
 
-    if (fill.type === 'linear') {
-        return toKonvaLinearGradient(fill, width, height);
+    // Check if fill is an object with type property
+    if (typeof fill === 'object' && fill !== null && 'type' in fill) {
+        if (fill.type === 'linear') {
+            return toKonvaLinearGradient(fill as LinearGradient, width, height);
+        }
+
+        if (fill.type === 'radial') {
+            return toKonvaRadialGradient(fill as RadialGradient, width, height);
+        }
     }
 
-    if (fill.type === 'radial') {
-        return toKonvaRadialGradient(fill, width, height);
-    }
-
-    console.warn('Invalid fill type, using neutral default');
+    console.warn(`Invalid fill type or format: ${JSON.stringify(fill)}, using neutral default`);
     return { fill: '#C5CFEB' };
 }
 

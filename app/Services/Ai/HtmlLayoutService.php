@@ -491,21 +491,23 @@ final class HtmlLayoutService implements LayoutGenerator
             $mockData = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
             Log::error('DEBUG: decoded json, keys = ' . implode(',', array_keys($mockData)));
 
-            $response = $mockData['html_design_1'] ?? null;
+            // Support URL param or env var to select mock design
+            $designKey = env('MOCK_DESIGN', 'html_design_1');
+            Log::error('DEBUG: loading mock design: ' . $designKey);
+
+            $response = $mockData[$designKey] ?? null;
             Log::error('DEBUG: response = ' . ($response ? 'found' : 'null'));
 
             if (!$response || !isset($response['pages'])) {
-                return GeneratedLayout::failed('Invalid mock data format');
+                return GeneratedLayout::failed('Invalid mock data format for design: ' . $designKey);
             }
 
             // Slice pages to match requested page count
             $pages = array_slice($response['pages'], 0, $pageCount);
             Log::error('DEBUG: pages count = ' . count($pages));
 
-            // Don't extract elements here; frontend will extract from _html_source
-            foreach ($pages as &$page) {
-                $page['elements'] = [];
-            }
+            // Keep elements from mock (don't clear them) - they're already properly formatted
+            // This supports the new element-based rendering system
 
             Log::info('Using mock API response', ['page_count' => count($pages)]);
 
