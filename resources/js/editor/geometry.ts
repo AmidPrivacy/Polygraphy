@@ -50,7 +50,11 @@ function fits(box: Box, inset: number, canvas: Canvas): boolean {
 export type ZoneIssue = 'outside_bleed' | 'outside_safe';
 
 export function zoneIssue(el: LayoutElement, canvas: Canvas): ZoneIssue | null {
-    if (!fits(el, -canvas.bleed_mm, canvas)) {
+    // Decorative elements (path, circle, rect, divider) may extend into/beyond bleed (they're clipped)
+    // Only text, image, icon, chip, qrcode outside bleed is a warning
+    const isDecorative = el.type === 'path' || el.type === 'circle' || el.type === 'rect' || el.type === 'divider';
+
+    if (!isDecorative && !fits(el, -canvas.bleed_mm, canvas)) {
         return 'outside_bleed';
     }
 
