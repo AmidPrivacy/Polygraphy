@@ -124,7 +124,7 @@ export default function Editor() {
         dirty: state.dirty,
         layout: state.layout,
         title: state.title,
-        paused: sync.loading || sync.generating || hasBleedErrors,
+        paused: sync.loading || sync.generating,
         save: sync.save,
     });
 

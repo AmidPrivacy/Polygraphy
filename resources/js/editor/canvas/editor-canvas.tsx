@@ -249,6 +249,10 @@ export default function EditorCanvas({
                             clipY={-b}
                             clipWidth={totalW}
                             clipHeight={totalH}
+                            clipFunc={(ctx) => {
+                                const radius = 3; // 3mm corner radius in px
+                                ctx.roundRect(-b, -b, totalW, totalH, radius);
+                            }}
                         >
                             <Rect
                                 name="page-background"

@@ -25,7 +25,8 @@ export function toKonvaFill(
     fillRadialGradientColorStops?: number[];
 } {
     if (!fill) {
-        return {};
+        console.warn('Missing fill, using neutral default #C5CFEB');
+        return { fill: '#C5CFEB' };
     }
 
     if (typeof fill === 'string') {
@@ -40,7 +41,8 @@ export function toKonvaFill(
         return toKonvaRadialGradient(fill, width, height);
     }
 
-    return {};
+    console.warn('Invalid fill type, using neutral default');
+    return { fill: '#C5CFEB' };
 }
 
 function toKonvaLinearGradient(gradient: LinearGradient, width: number, height: number) {
