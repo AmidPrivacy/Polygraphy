@@ -52,6 +52,12 @@ class MockDesignController
         // Use a dev-specific token so the show() method can allow any session
         $layoutJson = [
             'schemaVersion' => 2,
+            'canvas' => [
+                'width_mm' => 90,
+                'height_mm' => 50,
+                'bleed_mm' => 2,
+                'safe_margin_mm' => 4,
+            ],
             'pages' => $pages,
         ];
 
