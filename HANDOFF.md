@@ -320,10 +320,73 @@ Phase 2.2 (image enhancements) ready to start."
 
 **Next Session:** Phase 2.3 (Fonts/Text), then Phase 3+ (Page, Icon, SVG, etc)
 
+## Session 4: Bug Fixes + Finish Phase 2.2 (TODAY)
+
+✅ **ALL BUGS FIXED:**
+- Bug #1: Image rendering from assetCode ✅ (element-node.tsx:140-170)
+- Bug #2: Pending AI parser improvements (see next session, item a)
+- Bug #3: Auto-save never blocked by validation ✅ (editor.tsx:127)
+- Bug #4: Rounded-corner clipping ✅ (editor-canvas.tsx:252)
+
+✅ **IMPROVEMENTS:**
+- Fill fallback: Missing/invalid fill returns #C5CFEB with console.warn ✅ (konva-helpers.ts:27-45)
+
+**Commits this session:**
+- f90c660: Bug #1 - Image URL loading
+- baca4a1: Bug #3 - Validation doesn't block auto-save
+- deb5aa9: Final fixes - Clipping, fill fallback
+
+## NEXT SESSION: Remaining Features (3 phases)
+
+### Phase 2.3: AI Parser Enhancements (Bug #5)
+**Update ai-layout-parser.ts + AI prompt:**
+- Parse `<path>` with `d` attribute → PathElement (data, viewBox)
+- Parse `<circle>` → CircleElement (fill, shadow)
+- Parse `<linearGradient>`, `<radialGradient>` → Fill types
+- Parse `<g>` → GroupElement
+- Icon detection: phone, mail, globe, map-pin → IconElement
+- Chip detection: label badges → ChipElement
+- Image attributes: fit="cover", focalX/Y
+- Divider detection: horizontal lines → DividerElement
+- **Example design in prompt** with new types
+- **Test:** Generate design, verify path/circle/icon/chip render correctly
+
+### Phase 3: UI Toolbar (Buttons + Groups)
+**resources/js/editor/panels/insert-panel.tsx:**
+- Add "Forma" button: Shape library (wave-bottom, wave-diagonal-left, wave-line, blob, circle)
+- Add "İkon" button: Lucide searchable grid
+- Add "Etiket" button: Create chip
+- Add "QR kod" button: QR code generator
+- Add Group/Ungroup: Ctrl+G / Ctrl+Shift+G (requires GroupElement support in renderer)
+
+### Phase 4: Properties Panel (Right-side editor)
+**Shared features (all element types):**
+- Opacity slider (0–100%)
+- Rotation (degrees)
+- Shadow: on/off, color, blur, offset X/Y, opacity
+
+**Element-specific:**
+- **Rect/Circle:** Fill (solid/linear/radial), stroke, stroke width, corner radius
+- **Image:** fit (cover/contain/fill), focal point slider, corner radius, border width/color
+- **Text:** font family, weight (400–800), letter spacing, line height, uppercase toggle, alignment
+- **Path:** SVG data textarea, stroke-only toggle, viewBox editor
+- **Icon:** icon picker, bg color, bg shape (circle/square)
+- **Chip:** text, bg color, border color, corner radius
+- **Divider:** fill color, shadow
+
+**Gradient editor (Fill switcher):**
+- Solid / Linear / Radial tabs
+- Angle slider (0–360°) for linear
+- Center X/Y sliders (0–1) for radial
+- Gradient stops: add/remove, color picker, offset slider (0–1)
+
+**All labels in Azerbaijani** (match existing panel style)
+
 ## Document Version
 
 - **Created:** 2026-12-18
-- **Last Updated:** 2026-12-18 (Session 3)
-- **Status:** Phase 1 ✅ + Phase 2.1 ✅ + Phase 2.2 ✅
-- **Build:** ✓ 2.46s, TS: 34 (better than baseline)
-- **Next:** Phase 2.3 (Fonts) onwards
+- **Last Updated:** 2026-12-18 (Session 4)
+- **Status:** Phase 1 ✅ + Phase 2.1 ✅ + Phase 2.2 ✅ + Bugs 1,3,4 ✅
+- **Build:** ✓ 2.45s, TS: 34 (baseline maintained)
+- **Commits:** 10 total (3 bug fixes, 7 from prior sessions)
+- **Next Session:** Phase 2.3 (AI parser) → Phase 3 (UI toolbar) → Phase 4 (properties panel)
