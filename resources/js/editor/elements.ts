@@ -71,8 +71,22 @@ export function normalizeLayout(layout: Layout): Layout {
                         };
                     case 'img':
                         return { ...base, fit: base.fit ?? 'contain' };
+                    case 'path':
+                        return base as LayoutElement;
+                    case 'circle':
+                        return base as LayoutElement;
+                    case 'divider':
+                        return base as LayoutElement;
+                    case 'icon':
+                        return base as LayoutElement;
+                    case 'chip':
+                        return base as LayoutElement;
+                    case 'qrcode':
+                        return base as LayoutElement;
+                    case 'group':
+                        return base as LayoutElement;
                     default:
-                        // Convert unknown types (e.g., "shape") to "rect"
+                        // Convert truly unknown types (e.g., "shape") to "rect"
                         return {
                             ...base,
                             type: 'rect',
