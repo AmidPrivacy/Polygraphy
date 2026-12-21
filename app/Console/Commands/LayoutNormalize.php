@@ -33,21 +33,28 @@ class LayoutNormalize extends Command
                 $this->error("Mock key not found: {$source}");
                 return 1;
             }
-            $data = $mockData[$source]['data'] ?? $mockData[$source];
-        }
-
-        if (!isset($data['layout_json'])) {
-            $this->error('No layout_json found in source');
-            return 1;
+            // Handle both formats: {data: {layout_json}} and direct layout
+            $candidate = $mockData[$source];
+            if (isset($candidate['data']['layout_json'])) {
+                $data = $candidate['data']['layout_json'];
+            } elseif (isset($candidate['layout_json'])) {
+                $data = $candidate['layout_json'];
+            } elseif (isset($candidate['pages'])) {
+                // Direct layout format (golden_business_card, design_28)
+                $data = $candidate;
+            } else {
+                $this->error('Could not find layout in source');
+                return 1;
+            }
         }
 
         $this->info("Testing round-trip normalization: {$source}\n");
 
         // Collect input fields
-        $this->collectFields($data['layout_json'], 'input');
+        $this->collectFields($data, 'input');
 
         // Output would go through normalizer in real code, for now just compare
-        $output = $data['layout_json'];
+        $output = $data;
         $this->collectFields($output, 'output');
 
         // Show results
