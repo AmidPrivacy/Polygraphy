@@ -363,32 +363,88 @@ final class HtmlLayoutService implements LayoutGenerator
                 }
                 $seenIds[] = $finalId;
 
+                $type = $el['type'] ?? 'text';
+
+                // Base element structure (all types)
                 $element = [
                     'id' => $finalId,
-                    'type' => $el['type'] ?? 'text',
-                    'text' => $el['text'] ?? '',
+                    'type' => $type,
                     'x' => $x,
                     'y' => $y,
                     'width' => (float) ($el['width'] ?? ($w - 2 * $safe)),
                     'height' => (float) ($el['height'] ?? 8),
-                    'font_size_pt' => (int) ($el['font_size_pt'] ?? 12),
-                    'font_family' => $el['font_family'] ?? 'Inter',
-                    'font_weight' => (int) ($el['font_weight'] ?? 400),
-                    'color' => $el['color'] ?? '#1A1A1A',
-                    'align' => $el['align'] ?? 'left',
-                    'line_height' => (float) ($el['line_height'] ?? 1.2),
-                    'letter_spacing_mm' => (float) ($el['letter_spacing_mm'] ?? 0),
                     'opacity' => (float) ($el['opacity'] ?? 1),
                     'rotation' => (float) ($el['rotation'] ?? 0),
                 ];
 
-                // Preserve image border/frame properties
-                if ($el['type'] === 'image' || $el['type'] === 'img') {
-                    $element['asset_code'] = $el['asset_code'] ?? '';
-                    $element['fit'] = $el['fit'] ?? 'contain';
-                    $element['stroke'] = $el['stroke'] ?? null;
-                    $element['stroke_width_mm'] = (float) ($el['stroke_width_mm'] ?? 1.5);
-                    $element['radius_mm'] = (float) ($el['radius_mm'] ?? 0);
+                // Type-specific field extraction (NO text defaults for non-text types)
+                match ($type) {
+                    'text' => [
+                        'text' => $element['text'] = $el['text'] ?? '',
+                        'font_size_pt' => $element['font_size_pt'] = (int) ($el['font_size_pt'] ?? 12),
+                        'font_family' => $element['font_family'] = $el['font_family'] ?? 'Inter',
+                        'font_weight' => $element['font_weight'] = (int) ($el['font_weight'] ?? 400),
+                        'color' => $element['color'] = $el['color'] ?? '#1A1A1A',
+                        'align' => $element['align'] = $el['align'] ?? 'left',
+                        'line_height' => $element['line_height'] = (float) ($el['line_height'] ?? 1.2),
+                        'letter_spacing_mm' => $element['letter_spacing_mm'] = (float) ($el['letter_spacing_mm'] ?? 0),
+                        'text_transform' => isset($el['text_transform']) ? $element['text_transform'] = $el['text_transform'] : null,
+                    ],
+                    'image', 'img' => [
+                        'asset_code' => $element['asset_code'] = $el['asset_code'] ?? '',
+                        'fit' => $element['fit'] = $el['fit'] ?? 'contain',
+                        'stroke' => $element['stroke'] = $el['stroke'] ?? null,
+                        'stroke_width_mm' => $element['stroke_width_mm'] = (float) ($el['stroke_width_mm'] ?? 1.5),
+                        'radius_mm' => $element['radius_mm'] = (float) ($el['radius_mm'] ?? 0),
+                    ],
+                    'path' => [
+                        'data' => $element['data'] = $el['data'] ?? '',
+                        'viewBox' => $element['viewBox'] = $el['viewBox'] ?? ['width' => 100, 'height' => 100],
+                        'fill' => $element['fill'] = $el['fill'] ?? null,
+                        'stroke' => $element['stroke'] = $el['stroke'] ?? null,
+                        'stroke_width_mm' => $element['stroke_width_mm'] = (float) ($el['stroke_width_mm'] ?? 0),
+                        'line_cap' => $element['line_cap'] = $el['line_cap'] ?? 'butt',
+                        'line_join' => $element['line_join'] = $el['line_join'] ?? 'miter',
+                    ],
+                    'rect' => [
+                        'fill' => $element['fill'] = $el['fill'] ?? '#FFFFFF',
+                        'stroke' => $element['stroke'] = $el['stroke'] ?? null,
+                        'stroke_width_mm' => $element['stroke_width_mm'] = (float) ($el['stroke_width_mm'] ?? 0),
+                        'radius_mm' => $element['radius_mm'] = (float) ($el['radius_mm'] ?? 0),
+                    ],
+                    'circle' => [
+                        'fill' => $element['fill'] = $el['fill'] ?? '#000000',
+                        'stroke' => $element['stroke'] = $el['stroke'] ?? null,
+                        'stroke_width_mm' => $element['stroke_width_mm'] = (float) ($el['stroke_width_mm'] ?? 0),
+                    ],
+                    'divider' => [
+                        'fill' => $element['fill'] = $el['fill'] ?? '#1A1A1A',
+                        'stroke' => $element['stroke'] = $el['stroke'] ?? null,
+                        'stroke_width_mm' => $element['stroke_width_mm'] = (float) ($el['stroke_width_mm'] ?? 0),
+                    ],
+                    'chip' => [
+                        'text' => $element['text'] = $el['text'] ?? '',
+                        'font_size_pt' => $element['font_size_pt'] = (int) ($el['font_size_pt'] ?? 7),
+                        'font_family' => $element['font_family'] = $el['font_family'] ?? 'Inter',
+                        'font_weight' => $element['font_weight'] = (int) ($el['font_weight'] ?? 600),
+                        'color' => $element['color'] = $el['color'] ?? '#1A1A1A',
+                        'bg_fill' => $element['bg_fill'] = $el['bg_fill'] ?? null,
+                        'border_color' => $element['border_color'] = $el['border_color'] ?? null,
+                        'corner_radius_mm' => $element['corner_radius_mm'] = (float) ($el['corner_radius_mm'] ?? 2),
+                    ],
+                    'icon' => [
+                        'name' => $element['name'] = $el['name'] ?? 'phone',
+                        'size' => $element['size'] = (float) ($el['size'] ?? 4),
+                        'icon_color' => $element['icon_color'] = $el['icon_color'] ?? '#1A1A1A',
+                        'bg_shape' => $element['bg_shape'] = $el['bg_shape'] ?? null,
+                        'bg_fill' => $element['bg_fill'] = $el['bg_fill'] ?? null,
+                    ],
+                    default => [], // unknown type: keep base only
+                };
+
+                // Shadow (optional, all types)
+                if (isset($el['shadow'])) {
+                    $element['shadow'] = $el['shadow'];
                 }
 
                 $elements[] = $element;
