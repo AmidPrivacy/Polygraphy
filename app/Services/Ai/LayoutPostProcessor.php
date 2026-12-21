@@ -29,6 +29,10 @@ class LayoutPostProcessor
             }
         }
 
+        // Reflow chips after safe-zone fixes
+        $reflowAdj = ChipReflow::reflowChips($layout['pages']);
+        $adjustments = array_merge($adjustments, $reflowAdj);
+
         if ($adjustments) {
             Log::info('Layout post-processing adjustments', ['count' => count($adjustments)]);
             foreach ($adjustments as $adj) {
