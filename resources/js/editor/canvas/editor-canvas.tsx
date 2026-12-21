@@ -47,6 +47,7 @@ interface Props {
     page: Page;
     selectedIds: string[];
     assets: Map<string, Asset>;
+    assetsMap?: Record<string, string>;
     issues: Map<string, ZoneIssue>;
     onSelect: (ids: string[]) => void;
     onToggle: (id: string) => void;
@@ -62,6 +63,7 @@ export default function EditorCanvas({
     page,
     selectedIds,
     assets,
+    assetsMap,
     issues,
     onSelect,
     onToggle,
@@ -321,10 +323,10 @@ export default function EditorCanvas({
                                 if (el.type === 'img' || el.type === 'image') {
                                     const asset = assets.get(el.asset_code);
                                     // Try: asset from map → API assetsMap → placeholder
-                                    imageUrl = asset?.url || (state.assetsMap?.[el.asset_code]) || getPlaceholderImageUrl(el.asset_code);
+                                    imageUrl = asset?.url || (assetsMap?.[el.asset_code]) || getPlaceholderImageUrl(el.asset_code);
                                     if (!imageUrl) {
                                         console.warn(`No image found for asset_code: ${el.asset_code}`);
-                                    } else if (state.assetsMap?.[el.asset_code]) {
+                                    } else if (assetsMap?.[el.asset_code]) {
                                         console.log(`✓ Resolved ${el.asset_code} from API assets_map:`, imageUrl);
                                     }
                                 }
