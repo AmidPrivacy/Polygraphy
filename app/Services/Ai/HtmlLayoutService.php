@@ -597,10 +597,11 @@ final class HtmlLayoutService implements LayoutGenerator
 
             // Slice pages to match requested page count
             $pages = array_slice($response['pages'], 0, $pageCount);
-            Log::error('DEBUG: pages count = ' . count($pages));
 
-            // Keep elements from mock (don't clear them) - they're already properly formatted
-            // This supports the new element-based rendering system
+            // Post-process: fix safe-zone violations
+            $layout = ['canvas' => $response['canvas'] ?? [], 'pages' => $pages];
+            LayoutPostProcessor::process($layout);
+            $pages = $layout['pages'];
 
             Log::info('Using mock API response', ['page_count' => count($pages), 'design_key' => $designKey]);
 

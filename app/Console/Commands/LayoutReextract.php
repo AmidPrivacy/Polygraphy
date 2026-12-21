@@ -87,6 +87,8 @@ class LayoutReextract extends Command
         }
 
         if ($save) {
+            // Post-process: fix safe-zone violations
+            \App\Services\Ai\LayoutPostProcessor::process($data);
             $design->update(['layout_json' => $data]);
             $this->info("Layout saved to design {$designId}");
         }

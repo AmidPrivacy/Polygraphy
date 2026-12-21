@@ -178,6 +178,11 @@ final class AiDesignService
             unset($layout['pages'][0]['_raw_ai_html']);
         }
 
+        // Post-process: fix safe-zone violations, auto-fit chips/text
+        if ($layout !== null && isset($layout['pages'])) {
+            LayoutPostProcessor::process($layout);
+        }
+
         $updateData = ['layout_json' => $layout];
         if ($rawAiHtml) {
             $updateData['raw_ai_html'] = $rawAiHtml;
