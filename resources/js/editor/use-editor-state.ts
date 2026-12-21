@@ -27,6 +27,8 @@ export interface EditorState {
     /** What the server has (or the blank layout of a design not created yet). */
     savedLayout: Layout | null;
     savedTitle: string;
+    /** Asset code → URL map from API response for image resolution */
+    assetsMap: Record<string, string> | null;
     /** Derived: layout or title differs from the saved one. Undoing back to it is clean. */
     dirty: boolean;
     past: Layout[];
@@ -76,6 +78,7 @@ export const initialEditorState: EditorState = {
     selectedIds: [],
     savedLayout: null,
     savedTitle: '',
+    assetsMap: null,
     dirty: false,
     past: [],
     future: [],

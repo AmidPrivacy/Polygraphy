@@ -138,16 +138,38 @@ final class HtmlLayoutService implements LayoutGenerator
         - Logos: fit: "contain" (scale to fit without crop)
         - If user provides fit in image metadata, respect it
 
-        REAL EXAMPLE - Golden Business Card (Amid Haqverdiyev):
-        See storage/mock-api-responses.json "golden_business_card" for COMPLETE reference:
-        - FRONT: logo (img_2), name (Montserrat 800 15pt), role (Inter 600 6pt),
-                 divider, 3 wave paths (solid fill + stroke-only line + linear gradient)
-        - BACK: accent bar, name, role, 2 skill chips (Fullstack/Frontend with bg_fill + border),
-                photo (img_1), footer rect (gradient), footer text
-        - ALL paths have: data (SVG path string), viewBox, fill (solid or gradient object)
-        - ALL chips have: text, font properties, bg_fill, border_color, corner_radius_mm
-        - ALL images: asset_code, fit (contain or cover)
-        - Use this structure as your TEMPLATE for all business card designs
+        EXACT EXAMPLE - Golden Business Card (Amid Haqverdiyev):
+        Output structure (minimal excerpt):
+        {
+          "pages": [
+            {
+              "side": "front",
+              "background": "#FFFFFF",
+              "elements": [
+                {"id":"wave_light","type":"path","data":"M0 34.5 C...","viewBox":{"width":90,"height":50},"x":0,"y":0,"width":90,"height":50,"fill":"#C5CFEB"},
+                {"id":"wave_line","type":"path","data":"M0 38.2...","fill":null,"stroke":"#C5CFEB","stroke_width_mm":0.7},
+                {"id":"logo","type":"img","asset_code":"img_2","fit":"contain"},
+                {"id":"name","type":"text","text":"AMİD HAQVERDİYEV","font_family":"Montserrat","font_weight":800}
+              ]
+            },
+            {
+              "side": "back",
+              "background": "#F7F9FD",
+              "elements": [
+                {"id":"chip_fullstack","type":"chip","text":"Fullstack","bg_fill":"#E8ECFD","border_color":"#2A4596"},
+                {"id":"icon_phone","type":"icon","name":"phone","icon_color":"#2A4596"},
+                {"id":"photo","type":"img","asset_code":"img_1","fit":"cover"}
+              ]
+            }
+          ]
+        }
+
+        KEY REQUIREMENTS:
+        - ALL paths: must have data (SVG string), viewBox, fill (can be null for stroke-only)
+        - ALL chips: must have text, bg_fill, border_color, corner_radius_mm
+        - ALL icons: must have name (phone/mail/globe/map-pin), icon_color, size
+        - ALL images: must have asset_code, fit (contain/cover)
+        - Use this structure as your EXACT TEMPLATE for all business card designs
         PROMPT;
 
     public function generate(
