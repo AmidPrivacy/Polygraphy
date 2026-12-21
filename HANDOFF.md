@@ -512,12 +512,92 @@ a8a5ba7 Fix text rendering: Keep layer coordinates in mm, add path/text debug lo
 7f1adb0 FIX: Restore golden_business_card waves/logo, add path regression test
 ```
 
+## Session 7: CRITICAL - AI Parser Bug Found
+
+### Critical Issue: HtmlLayoutService Dropping New Element Types
+
+**Location:** `app/Services/Ai/HtmlLayoutService.php` lines 366-394 (`parseHtml()` function)
+
+**Bug:** The `parseHtml()` function extracts JSON from Claude API but **only preserves text/image fields**. All new element types and properties are DROPPED:
+
+✗ DROPPED:
+- Path elements: data, viewBox, fill (gradient), stroke, line_cap, line_join
+- Gradient definitions (linear, radial)
+- Circle/Divider: fill, stroke, shadow
+- Icon: name, size, icon_color, bg_shape, bg_fill
+- Chip: bg_fill, border_color, corner_radius_mm, text, font_weight
+- All types: shadow properties, border properties
+
+✓ KEPT ONLY:
+- id, type, text, x, y, width, height
+- For images: asset_code, fit, stroke, stroke_width_mm, radius_mm
+
+**Result:** When AI generates paths/gradients/icons/chips in JSON, they disappear during parsing.
+
+### Fix Required: Rewrite parseHtml() to preserve full schema
+
+Replace lines 366-394 to handle ALL element types:
+
+```php
+// For each type, preserve type-specific fields:
+switch ($el['type']) {
+  case 'path':
+    $element['data'] = $el['data'] ?? '';
+    $element['viewBox'] = $el['viewBox'] ?? ['width' => 100, 'height' => 100];
+    $element['fill'] = $el['fill'] ?? '#000000'; // string or gradient object
+    $element['stroke'] = $el['stroke'] ?? null;
+    $element['stroke_width_mm'] = (float)($el['stroke_width_mm'] ?? 0);
+    $element['line_cap'] = $el['line_cap'] ?? 'butt';
+    $element['line_join'] = $el['line_join'] ?? 'miter';
+    break;
+  case 'circle':
+    $element['fill'] = $el['fill'] ?? '#000000';
+    $element['stroke'] = $el['stroke'] ?? null;
+    $element['stroke_width_mm'] = (float)($el['stroke_width_mm'] ?? 0);
+    break;
+  case 'divider':
+    $element['fill'] = $el['fill'] ?? '#000000';
+    break;
+  case 'icon':
+    $element['name'] = $el['name'] ?? 'phone';
+    $element['size'] = (float)($el['size'] ?? 4);
+    $element['icon_color'] = $el['icon_color'] ?? '#000000';
+    $element['bg_shape'] = $el['bg_shape'] ?? null;
+    $element['bg_fill'] = $el['bg_fill'] ?? null;
+    break;
+  case 'chip':
+    $element['bg_fill'] = $el['bg_fill'] ?? null;
+    $element['border_color'] = $el['border_color'] ?? null;
+    $element['corner_radius_mm'] = (float)($el['corner_radius_mm'] ?? 2);
+    break;
+  case 'rect':
+    $element['fill'] = $el['fill'] ?? '#FFFFFF';
+    $element['stroke'] = $el['stroke'] ?? null;
+    $element['stroke_width_mm'] = (float)($el['stroke_width_mm'] ?? 0);
+    $element['radius_mm'] = (float)($el['radius_mm'] ?? 0);
+    break;
+}
+
+// All types: preserve shadow & common properties
+if (isset($el['shadow'])) {
+  $element['shadow'] = $el['shadow'];
+}
+```
+
+### Next Session Tasks
+
+1. **Rewrite parseHtml()** in HtmlLayoutService.php
+2. **Test with real API response** to verify paths/gradients/icons render
+3. **Check field naming convention** - ensure AI prompt matches extractor
+4. **Fix img_1/img_2 resolution** in real mode (asset linking)
+5. **Add regression test** for schema extraction
+
 ## Document Version
 
 - **Created:** 2026-12-18
-- **Last Updated:** 2026-12-21 (Session 6 - Text/Waves/Logo Fixed)
-- **Status:** Phase 1 ✅ + Phase 2.1 ✅ + Phase 2.2 ✅ + Session 6 ✅ (text/waves/logo)
-- **Build:** ✓ 2.51s, TS: 35 (no increase)
-- **Commits:** 27 total (Session 6: text fix, waves restore, regression test)
-- **Golden Design 28:** ✅ Text correct, ✅ Waves render, ✅ Logo loads, ✅ Debug overlay
-- **Next:** Verify on real ?mock=28 render, fonts/page background, Phase 2.3 (AI parser)
+- **Last Updated:** 2026-12-21 (Session 7 - Critical parser bug identified)
+- **Status:** Phase 1 ✅ + Phase 2.1 ✅ + Phase 2.2 ✅ + Session 6 ✅ + Session 7 ⚠️ (parser bug found)
+- **Build:** ✓ 2.56s, TS: 35 (no increase)
+- **Critical Blocker:** HtmlLayoutService.parseHtml() drops paths/gradients/icons/chips
+- **Mock Data:** ✅ Golden_business_card perfect, but real API output is stripped during parsing
+- **Next:** Fix parseHtml() to preserve all element types from API JSON
