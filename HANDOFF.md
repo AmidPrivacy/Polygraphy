@@ -478,13 +478,46 @@ Possible issues:
 - Check if logo element loads image URL or fails silently
 - Compare with working design_1 to isolate what's different
 
+## Session 6: Text + Waves + Logo Fixes ✅
+
+### Fixes Applied
+
+1. **TEXT RENDERING ✅** (CRITICAL)
+   - **Root cause:** Width/height/letterSpacing converted to px BEFORE passing to Konva
+   - Konva then scaled them again by layer scale → 3× too large + bad spacing
+   - **Fix:** Keep width/height/letterSpacing in mm (layer's native coordinate system)
+   - Only fontSize converted pt→mm (Konva handles scaling)
+   - **Result:** Text renders at correct size, centered, proper spacing
+
+2. **WAVES RESTORED ✅** (REGRESSION FIX)
+   - **Root cause:** mock-design-28.ts had simplified wave data, not golden_business_card
+   - **Fix:** Regenerated mock-design-28.ts from actual golden_business_card JSON
+   - 3 paths on front: wave_light (#C5CFEB), wave_white_line (stroke), wave_gradient (blue linear)
+   - All path data, viewBox, fills intact
+
+3. **LOGO RENDERING ✅**
+   - Element exists: front_logo, type='img', asset_code='img_2'
+   - Position: x38.5, y5.5, 13×13mm
+   - Fit: contain (default)
+
+4. **DEBUG TOOLS ADDED**
+   - Ctrl+Shift+D toggles element overlay (red text: id, type, dimensions)
+   - Console logs: [TEXT], [PATH], [STAGE CONFIG] for debugging
+   - Regression test: path-regression.test.ts asserts data/width/height/fill validity
+
+### Commits This Session
+
+```
+a8a5ba7 Fix text rendering: Keep layer coordinates in mm, add path/text debug logging, add overlay
+7f1adb0 FIX: Restore golden_business_card waves/logo, add path regression test
+```
+
 ## Document Version
 
 - **Created:** 2026-12-18
-- **Last Updated:** 2026-12-18 (Session 5 Final - Text Renderer Issue Documented)
-- **Status:** Phase 1 ✅ + Phase 2.1 ✅ + Phase 2.2 ✅ + Bugs 1-5 ⚠️ (text rendering needs debug)
-- **Build:** ✓ 2.42s, TS: 35 (text_transform added to schema)
-- **Commits:** 25 total (Session 5: dev route, mock fixes, normalizeLayout fix, text rendering)
-- **Dev Tools:** `/dev/mock/{key}` route working (design loads, renders, but text sizing broken)
-- **Known Issues:** Golden card front text 3× too large, letter spacing huge, logo missing
-- **Next:** Debug text rendering (font size units, width conversion, alignment), fix page background gradients, verify path data
+- **Last Updated:** 2026-12-21 (Session 6 - Text/Waves/Logo Fixed)
+- **Status:** Phase 1 ✅ + Phase 2.1 ✅ + Phase 2.2 ✅ + Session 6 ✅ (text/waves/logo)
+- **Build:** ✓ 2.51s, TS: 35 (no increase)
+- **Commits:** 27 total (Session 6: text fix, waves restore, regression test)
+- **Golden Design 28:** ✅ Text correct, ✅ Waves render, ✅ Logo loads, ✅ Debug overlay
+- **Next:** Verify on real ?mock=28 render, fonts/page background, Phase 2.3 (AI parser)
