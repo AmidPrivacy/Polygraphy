@@ -17,11 +17,14 @@ export function toKonvaFill(
     height: number
 ): {
     fill?: string;
+    fillPriority?: string;
     fillLinearGradientStartPoint?: { x: number; y: number };
     fillLinearGradientEndPoint?: { x: number; y: number };
     fillLinearGradientColorStops?: number[];
     fillRadialGradientStartPoint?: { x: number; y: number };
     fillRadialGradientEndPoint?: { x: number; y: number };
+    fillRadialGradientStartRadius?: number;
+    fillRadialGradientEndRadius?: number;
     fillRadialGradientColorStops?: number[];
 } {
     if (!fill) {
@@ -60,6 +63,7 @@ function toKonvaLinearGradient(gradient: LinearGradient, width: number, height: 
     const endY = height / 2 + (diagonal / 2) * Math.sin(angleRad);
 
     return {
+        fillPriority: 'linear-gradient',
         fillLinearGradientStartPoint: { x: startX, y: startY },
         fillLinearGradientEndPoint: { x: endX, y: endY },
         fillLinearGradientColorStops: gradient.stops.flatMap((stop) => [stop.offset, stop.color]) as number[],
@@ -69,11 +73,14 @@ function toKonvaLinearGradient(gradient: LinearGradient, width: number, height: 
 function toKonvaRadialGradient(gradient: RadialGradient, width: number, height: number) {
     const centerX = gradient.cx * width;
     const centerY = gradient.cy * height;
-    const radius = gradient.r * Math.max(width, height);
+    const endRadius = gradient.r * Math.max(width, height);
 
     return {
+        fillPriority: 'radial-gradient',
         fillRadialGradientStartPoint: { x: centerX, y: centerY },
-        fillRadialGradientEndPoint: { x: centerX + radius, y: centerY },
+        fillRadialGradientEndPoint: { x: centerX, y: centerY },
+        fillRadialGradientStartRadius: 0,
+        fillRadialGradientEndRadius: Math.max(1, endRadius),
         fillRadialGradientColorStops: gradient.stops.flatMap((stop) => [stop.offset, stop.color]) as number[],
     };
 }

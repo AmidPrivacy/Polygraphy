@@ -4,6 +4,7 @@ import { Circle, Group, Image as KonvaImage, Path, Rect, Text } from 'react-konv
 import { PT_TO_MM } from '../geometry';
 import { mmToPx, toKonvaFill, toKonvaStroke } from '../konva-helpers';
 import type {
+    ChipElement,
     ImgElement,
     LayoutElement,
     PathElement,
@@ -81,7 +82,7 @@ export function ElementNode({
             {el.type === 'divider' && <DividerContent el={el} />}
             {el.type === 'img' && <ImageContent el={el} image={image} url={url} />}
             {el.type === 'icon' && <IconPlaceholder el={el} />}
-            {el.type === 'chip' && <ChipPlaceholder el={el} />}
+            {el.type === 'chip' && <ChipContent el={el as ChipElement} />}
             {outlined && (
                 <Rect
                     width={el.width}
@@ -98,18 +99,25 @@ export function ElementNode({
 
 function RectContent({ el }: { el: RectElement }) {
     const hasStroke = el.stroke !== null && el.stroke_width_mm > 0;
+    const fillProps = toKonvaFill(el.fill, el.width, el.height);
+
+    // Debug: log radial gradient setup
+    if (typeof el.fill === 'object' && el.fill !== null && 'type' in el.fill && (el.fill as any).type === 'radial') {
+        console.log(`[RECT] ${el.id}: radial gradient input:`, { fill: el.fill, width: el.width, height: el.height });
+        console.log(`[RECT] ${el.id}: Konva props:`, fillProps);
+    }
 
     return (
         <Rect
             width={el.width}
             height={el.height}
-            fill={el.fill ?? undefined}
             fillEnabled={el.fill !== null}
             stroke={el.stroke ?? undefined}
             strokeWidth={el.stroke_width_mm}
             strokeEnabled={hasStroke}
             cornerRadius={Math.min(el.radius_mm, el.width / 2, el.height / 2)}
             listening={false}
+            {...fillProps}
         />
     );
 }
@@ -459,18 +467,41 @@ function IconPlaceholder({ el }: { el: any }) {
     );
 }
 
-function ChipPlaceholder({ el }: { el: any }) {
-    // Placeholder for chip element - renders light rounded box until full renderer implemented
+function ChipContent({ el }: { el: ChipElement }) {
+    const fontSizeMm = el.font_size_pt * PT_TO_MM;
+    const cornerRadiusMm = el.corner_radius_mm ?? 2;
+    const borderColor = el.border_color ?? '#999999';
+    const borderWidth = 1;
+
     return (
-        <Rect
-            width={el.width}
-            height={el.height}
-            fill="#F5F5F5"
-            stroke="#D0D0D0"
-            strokeWidth={1}
-            cornerRadius={el.corner_radius_mm ? mmToPx(el.corner_radius_mm) : 2}
-            strokeScaleEnabled={false}
-            listening={false}
-        />
+        <Group>
+            {/* Background rounded rectangle */}
+            <Rect
+                width={el.width}
+                height={el.height}
+                fill={el.bg_fill ?? '#F5F5F5'}
+                stroke={borderColor}
+                strokeWidth={borderWidth}
+                cornerRadius={cornerRadiusMm}
+                strokeScaleEnabled={false}
+                listening={false}
+            />
+            {/* Chip text centered */}
+            <Text
+                x={0}
+                y={0}
+                width={el.width}
+                height={el.height}
+                text={el.text}
+                fontSize={fontSizeMm}
+                fontFamily={el.font_family ?? 'Inter'}
+                fontStyle={el.font_weight === 600 ? 'bold' : 'normal'}
+                fill={el.color ?? '#000000'}
+                align="center"
+                verticalAlign="middle"
+                listening={false}
+                strokeScaleEnabled={false}
+            />
+        </Group>
     );
 }
