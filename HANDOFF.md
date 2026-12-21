@@ -43,12 +43,25 @@ Created: `2026_12_21_121434_add_raw_html_to_designs_table.php`
 2. **d651bec** - Add design_28 to mock API (complete test with all element types)
 3. **8276c6e** - Document critical bug (parseHtml reference)
 
-### Next: Integration
+### Integration Complete
+
+✅ Raw HTML storage wired
+- HtmlLayoutService.parseHtml() saves raw output as _raw_ai_html
+- AiDesignService extracts and stores to design.raw_ai_html
+- Design model Fillable includes raw_ai_html
+- Migration created: add raw_ai_html longText column
+
+✅ Artisan commands created
+- `php artisan layout:reextract {designId} {--save}` - re-extract from stored HTML
+- `php artisan layout:from-html {file}` - test extraction against reference files
+- Both show detailed validation: schema version, element counts, path/image details
+
+### Next: Real AI Testing
 
 - Run migration: `php artisan migrate`
-- Update parseHtml to store raw_ai_html
-- Artisan commands: `layout:reextract`, `layout:from-html`
-- Test design_28 rendering with real paths/gradients/chips
+- Generate design with real AI → captures raw_ai_html
+- Run `php artisan layout:reextract {id}` to verify extraction
+- Compare against user's expected output
 
 ---
 
