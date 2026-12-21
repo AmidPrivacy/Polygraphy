@@ -136,7 +136,7 @@ export function ColorField({
 }) {
     const id = useId();
     const [draft, setDraft] = useState<string | null>(null);
-    const hex = value ? value.slice(0, 7).toUpperCase() : '#000000';
+    const hex = typeof value === 'string' ? value.slice(0, 7).toUpperCase() : '#000000';
     const off = value === null && !mixed;
 
     return (
