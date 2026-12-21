@@ -10,5 +10,6 @@ final readonly class AiDesignResult
         public Design $design,
         public bool $usedFallback,
         public bool $created,
+        public ?string $debugSource = null,
     ) {}
 }

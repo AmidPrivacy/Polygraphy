@@ -159,6 +159,7 @@ class DesignController extends Controller
                 'debug' => [
                     'layout_mode' => $layoutMode,
                     'layout_generator' => $layoutMode === 'html' ? 'HtmlLayoutService' : 'ClaudeLayoutService',
+                    'source' => $result->debugSource,
                 ],
             ]])
             ->response()

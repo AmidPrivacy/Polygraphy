@@ -52,4 +52,8 @@ return [
         ],
     ],
 
+    'mock' => [
+        'design' => env('MOCK_DESIGN', 'html_design_1'),
+    ],
+
 ];

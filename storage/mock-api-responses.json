@@ -1632,5 +1632,446 @@
         ]
       }
     ]
+  },
+  "real_ai_28": {
+    "version": 1,
+    "unit": "mm",
+    "canvas": {
+      "width_mm": 90,
+      "height_mm": 50,
+      "bleed_mm": 2,
+      "safe_margin_mm": 4
+    },
+    "pages": [
+      {
+        "side": "front",
+        "background": "#FFFFFF",
+        "elements": [
+          {
+            "id": "front_bg_glow",
+            "type": "rect",
+            "x": 0,
+            "y": 0,
+            "width": 90,
+            "height": 50,
+            "opacity": 1,
+            "rotation": 0,
+            "fill": {
+              "type": "radial",
+              "cx": 0,
+              "cy": 0,
+              "r": 0.65,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#E6F0FB"
+                },
+                {
+                  "offset": 1,
+                  "color": "#FFFFFF"
+                }
+              ]
+            },
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "radius_mm": 0
+          },
+          {
+            "id": "front_wave_light",
+            "type": "path",
+            "x": 0,
+            "y": 0,
+            "width": 90,
+            "height": 50,
+            "opacity": 1,
+            "rotation": 0,
+            "data": "M0 35 C18 30 34 40 52 35.5 C68 31.5 80 32.5 90 34.5 L90 50 L0 50 Z",
+            "viewBox": {
+              "width": 90,
+              "height": 50
+            },
+            "fill": "#C5CFEB",
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "line_cap": "butt",
+            "line_join": "miter"
+          },
+          {
+            "id": "front_wave_line",
+            "type": "path",
+            "x": 0,
+            "y": 0,
+            "width": 90,
+            "height": 50,
+            "opacity": 1,
+            "rotation": 0,
+            "data": "M0 38.6 C18 33.6 34 43.2 52 38.8 C68 35 80 36 90 37.8",
+            "viewBox": {
+              "width": 90,
+              "height": 50
+            },
+            "fill": null,
+            "stroke": "#FFFFFF",
+            "stroke_width_mm": 0.5,
+            "line_cap": "round",
+            "line_join": "round"
+          },
+          {
+            "id": "front_wave_dark",
+            "type": "path",
+            "x": 0,
+            "y": 0,
+            "width": 90,
+            "height": 50,
+            "opacity": 1,
+            "rotation": 0,
+            "data": "M0 41 C20 37 36 45.5 56 41.2 C72 38 82 39 90 40 L90 50 L0 50 Z",
+            "viewBox": {
+              "width": 90,
+              "height": 50
+            },
+            "fill": {
+              "type": "linear",
+              "angle": 0,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#3D5DB5"
+                },
+                {
+                  "offset": 1,
+                  "color": "#2A4596"
+                }
+              ]
+            },
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "line_cap": "butt",
+            "line_join": "miter",
+            "shadow": {
+              "color": "#1F2E5C",
+              "blur": 3,
+              "offsetX": 0,
+              "offsetY": -1,
+              "opacity": 0.15
+            }
+          },
+          {
+            "id": "front_logo_frame",
+            "type": "rect",
+            "x": 38.5,
+            "y": 4,
+            "width": 13,
+            "height": 13,
+            "opacity": 1,
+            "rotation": 0,
+            "fill": "#FFFFFF",
+            "stroke": "#C5CFEB",
+            "stroke_width_mm": 0.3,
+            "radius_mm": 0,
+            "shadow": {
+              "color": "#1F2E5C",
+              "blur": 4,
+              "offsetX": 1,
+              "offsetY": 1,
+              "opacity": 0.18
+            }
+          },
+          {
+            "id": "front_logo",
+            "type": "img",
+            "x": 39.3,
+            "y": 4.8,
+            "width": 11.4,
+            "height": 11.4,
+            "opacity": 1,
+            "rotation": 0,
+            "asset_code": "img_2",
+            "fit": "contain",
+            "stroke": null,
+            "stroke_width_mm": 1.5,
+            "radius_mm": 0
+          },
+          {
+            "id": "front_name",
+            "type": "text",
+            "x": 4,
+            "y": 18.6,
+            "width": 82,
+            "height": 6.5,
+            "opacity": 1,
+            "rotation": 0,
+            "text": "AMİD HAQVERDİYEV",
+            "font_size_pt": 15,
+            "font_family": "Montserrat",
+            "font_weight": 800,
+            "font_style": "normal",
+            "color": "#1F2E5C",
+            "align": "center",
+            "line_height": 1.2,
+            "letter_spacing_mm": 0.2
+          },
+          {
+            "id": "front_divider",
+            "type": "divider",
+            "x": 41,
+            "y": 25.4,
+            "width": 8,
+            "height": 0.5,
+            "opacity": 1,
+            "rotation": 0,
+            "fill": "#3D5DB5",
+            "stroke": null,
+            "stroke_width_mm": 0
+          },
+          {
+            "id": "front_title",
+            "type": "text",
+            "x": 4,
+            "y": 26.6,
+            "width": 82,
+            "height": 3.5,
+            "opacity": 1,
+            "rotation": 0,
+            "text": "FULLSTACK & FRONTEND WEB DEVELOPER",
+            "font_size_pt": 6,
+            "font_family": "Inter",
+            "font_weight": 500,
+            "font_style": "normal",
+            "color": "#7A8BB5",
+            "align": "center",
+            "line_height": 1.2,
+            "letter_spacing_mm": 0.45
+          }
+        ]
+      },
+      {
+        "side": "back",
+        "background": "#F7F9FD",
+        "elements": [
+          {
+            "id": "back_name",
+            "type": "text",
+            "x": 4,
+            "y": 4.5,
+            "width": 54,
+            "height": 12.5,
+            "opacity": 1,
+            "rotation": 0,
+            "text": "AMİD\nHAQVERDİYEV",
+            "font_size_pt": 15,
+            "font_family": "Montserrat",
+            "font_weight": 800,
+            "font_style": "normal",
+            "color": "#1F2E5C",
+            "align": "left",
+            "line_height": 1.1,
+            "letter_spacing_mm": 0.15
+          },
+          {
+            "id": "back_divider",
+            "type": "divider",
+            "x": 4,
+            "y": 18,
+            "width": 10,
+            "height": 0.6,
+            "opacity": 1,
+            "rotation": 0,
+            "fill": "#3D5DB5",
+            "stroke": null,
+            "stroke_width_mm": 0
+          },
+          {
+            "id": "back_title",
+            "type": "text",
+            "x": 4,
+            "y": 19.8,
+            "width": 52,
+            "height": 6,
+            "opacity": 1,
+            "rotation": 0,
+            "text": "FULLSTACK & FRONTEND WEB DEVELOPER",
+            "font_size_pt": 6,
+            "font_family": "Inter",
+            "font_weight": 500,
+            "font_style": "normal",
+            "color": "#7A8BB5",
+            "align": "left",
+            "line_height": 1.3,
+            "letter_spacing_mm": 0.35
+          },
+          {
+            "id": "chip_fullstack",
+            "type": "chip",
+            "x": 4,
+            "y": 28.5,
+            "width": 15,
+            "height": 5,
+            "opacity": 1,
+            "rotation": 0,
+            "text": "Fullstack",
+            "font_size_pt": 7,
+            "font_family": "Inter",
+            "font_weight": 600,
+            "font_style": "normal",
+            "color": "#2A4596",
+            "bg_fill": "#E6F0FB",
+            "border_color": "#2A4596",
+            "corner_radius_mm": 2.5
+          },
+          {
+            "id": "chip_frontend",
+            "type": "chip",
+            "x": 21,
+            "y": 28.5,
+            "width": 16,
+            "height": 5,
+            "opacity": 1,
+            "rotation": 0,
+            "text": "Frontend",
+            "font_size_pt": 7,
+            "font_family": "Inter",
+            "font_weight": 600,
+            "font_style": "normal",
+            "color": "#2A4596",
+            "bg_fill": "#E6F0FB",
+            "border_color": "#2A4596",
+            "corner_radius_mm": 2.5
+          },
+          {
+            "id": "chip_webdev",
+            "type": "chip",
+            "x": 39,
+            "y": 28.5,
+            "width": 19,
+            "height": 5,
+            "opacity": 1,
+            "rotation": 0,
+            "text": "Web Developer",
+            "font_size_pt": 7,
+            "font_family": "Inter",
+            "font_weight": 600,
+            "font_style": "normal",
+            "color": "#2A4596",
+            "bg_fill": "#E6F0FB",
+            "border_color": "#2A4596",
+            "corner_radius_mm": 2.5
+          },
+          {
+            "id": "back_photo",
+            "type": "img",
+            "x": 60,
+            "y": 4,
+            "width": 26,
+            "height": 31,
+            "opacity": 1,
+            "rotation": 0,
+            "asset_code": "img_1",
+            "fit": "cover",
+            "stroke": null,
+            "stroke_width_mm": 1.5,
+            "radius_mm": 0,
+            "shadow": {
+              "color": "#1F2E5C",
+              "blur": 4,
+              "offsetX": 1,
+              "offsetY": 2,
+              "opacity": 0.2
+            }
+          },
+          {
+            "id": "back_footer",
+            "type": "path",
+            "x": 0,
+            "y": 0,
+            "width": 90,
+            "height": 50,
+            "opacity": 1,
+            "rotation": 0,
+            "data": "M0 40 C20 37.5 40 42 60 39.5 C72 38 82 38.5 90 39.2 L90 50 L0 50 Z",
+            "viewBox": {
+              "width": 90,
+              "height": 50
+            },
+            "fill": {
+              "type": "linear",
+              "angle": 0,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#1F2E5C"
+                },
+                {
+                  "offset": 1,
+                  "color": "#2A4596"
+                }
+              ]
+            },
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "line_cap": "butt",
+            "line_join": "miter"
+          },
+          {
+            "id": "back_footer_line",
+            "type": "path",
+            "x": 0,
+            "y": 0,
+            "width": 90,
+            "height": 50,
+            "opacity": 1,
+            "rotation": 0,
+            "data": "M0 38.6 C20 36.1 40 40.6 60 38.1 C72 36.6 82 37.1 90 37.8",
+            "viewBox": {
+              "width": 90,
+              "height": 50
+            },
+            "fill": null,
+            "stroke": "#C5CFEB",
+            "stroke_width_mm": 0.5,
+            "line_cap": "round",
+            "line_join": "round"
+          },
+          {
+            "id": "back_footer_logo",
+            "type": "img",
+            "x": 4,
+            "y": 41.8,
+            "width": 11,
+            "height": 6.2,
+            "opacity": 1,
+            "rotation": 0,
+            "asset_code": "img_2",
+            "fit": "contain",
+            "stroke": null,
+            "stroke_width_mm": 1.5,
+            "radius_mm": 0
+          },
+          {
+            "id": "back_footer_text",
+            "type": "text",
+            "x": 40,
+            "y": 43.4,
+            "width": 46,
+            "height": 3.5,
+            "opacity": 1,
+            "rotation": 0,
+            "text": "FULLSTACK & FRONTEND",
+            "font_size_pt": 6,
+            "font_family": "Inter",
+            "font_weight": 600,
+            "font_style": "normal",
+            "color": "#C5CFEB",
+            "align": "right",
+            "line_height": 1.2,
+            "letter_spacing_mm": 0.5
+          }
+        ]
+      }
+    ],
+    "_assets_map": {
+      "img_1": "http://localhost:8000/storage/assets/8f68b6e5f7264684/cSzphvnzLPQ0FXgesEpNsweZfWiS35TpEkwC4Nl0.png",
+      "img_2": "http://localhost:8000/storage/assets/8f68b6e5f7264684/vxqtdTrCD1P4tj3QgpoLvxkRpaZPHGM0h2YCIJAN.png"
+    }
   }
 }

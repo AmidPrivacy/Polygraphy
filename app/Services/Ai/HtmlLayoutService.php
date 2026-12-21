@@ -576,18 +576,22 @@ final class HtmlLayoutService implements LayoutGenerator
             Log::error('DEBUG: got content, length = ' . strlen($content));
 
             $mockData = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
-            Log::error('DEBUG: decoded json, keys = ' . implode(',', array_keys($mockData)));
+            $availableKeys = array_keys($mockData);
 
-            // Support query param (dev/local) → env var → default
-            // Usage: /editor?mock=golden_business_card or env('MOCK_DESIGN')
-            $designKey = request()->query('mock') ?? env('MOCK_DESIGN', 'html_design_1');
-            $source = request()->query('mock') ? 'query param' : (env('MOCK_DESIGN') ? 'env var' : 'default');
-            Log::error('DEBUG: loading mock design: ' . $designKey . ' (from ' . $source . ')');
+            // Support query param (dev/local) → config → default
+            // Usage: /editor?mock=golden_business_card or config('services.mock.design')
+            $designKey = request()->query('mock') ?? config('services.mock.design', 'html_design_1');
+            $source = request()->query('mock') ? 'query param' : (config('services.mock.design') ? 'config' : 'default');
 
-            $response = $mockData[$designKey] ?? null;
-            Log::error('DEBUG: response = ' . ($response ? 'found' : 'null'));
+            if (!isset($mockData[$designKey])) {
+                $error = "Mock design '$designKey' not found (source: $source)\n"
+                    . "Available keys: " . implode(', ', $availableKeys);
+                Log::error($error);
+                return GeneratedLayout::failed($error);
+            }
 
-            if (!$response || !isset($response['pages'])) {
+            $response = $mockData[$designKey];
+            if (!isset($response['pages'])) {
                 return GeneratedLayout::failed('Invalid mock data format for design: ' . $designKey);
             }
 
@@ -598,9 +602,9 @@ final class HtmlLayoutService implements LayoutGenerator
             // Keep elements from mock (don't clear them) - they're already properly formatted
             // This supports the new element-based rendering system
 
-            Log::info('Using mock API response', ['page_count' => count($pages)]);
+            Log::info('Using mock API response', ['page_count' => count($pages), 'design_key' => $designKey]);
 
-            return new GeneratedLayout($pages, error: null);
+            return new GeneratedLayout($pages, error: null, debugSource: "mock:$designKey");
         } catch (JsonException $e) {
             return GeneratedLayout::failed('Mock API JSON parsing failed: ' . $e->getMessage());
         } catch (Throwable $e) {

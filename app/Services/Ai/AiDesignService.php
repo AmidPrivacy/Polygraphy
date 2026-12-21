@@ -205,7 +205,7 @@ final class AiDesignService
             'error_message' => $error !== null ? Str::limit($error, 495) : null,
         ]);
 
-        return new AiDesignResult($design->refresh(), $usedFallback, $hadLayout === false);
+        return new AiDesignResult($design->refresh(), $usedFallback, $hadLayout === false, $result->debugSource);
     }
 
     /**

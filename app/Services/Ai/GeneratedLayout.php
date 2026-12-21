@@ -14,13 +14,14 @@ final readonly class GeneratedLayout
         public int $outputTokens = 0,
         public int $cacheReadTokens = 0,
         public int $cacheWriteTokens = 0,
+        public ?string $debugSource = null,
     ) {}
 
-    public static function failed(string $error, self $usage = new self(null)): self
+    public static function failed(string $error, self $usage = new self(null), ?string $debugSource = null): self
     {
         return new self(
             null, $error, $usage->inputTokens, $usage->outputTokens,
-            $usage->cacheReadTokens, $usage->cacheWriteTokens,
+            $usage->cacheReadTokens, $usage->cacheWriteTokens, $debugSource,
         );
     }
 
