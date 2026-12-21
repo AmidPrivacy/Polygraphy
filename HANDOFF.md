@@ -1,3 +1,57 @@
+# Konva Editor Enhancement – Phase 2.2 Parser Refactored
+
+**Current Session:** 8 (Parser Fix)  
+**Model:** Claude Haiku 4.5  
+**Status:** Phase 1 ✅ + Phase 2.1 ✅ + Phase 2.2 (Parser) ✅
+
+---
+
+## SESSION 8: HtmlLayoutService Extraction Refactored ✅
+
+### Critical Fix: parseHtml() Per-Type Field Mapping
+
+**Issue Found:** Parser applied generic text template to ALL elements
+- ✗ Paths: NO data, viewBox, fill, stroke, line_cap, line_join
+- ✗ Rects/Circles/Dividers: NO fill, stroke, radius, shadow
+- ✗ Chips: NO bg_fill, border_color, corner_radius
+- ✗ Icons: NO name, size, icon_color
+- ✗ Gradients (linear/radial): completely dropped
+- ✗ ALL elements got text defaults (font_size_pt 12, Inter, #1A1A1A)
+
+**Solution:** Rewrote `HtmlLayoutService.parseHtml()` lines 366-440
+- Type-specific field mapping using PHP 8.0 match()
+- NO text defaults for non-text elements
+- Preserves ALL visual properties: fill, stroke, gradients, shadows, radii, etc.
+- Gradient objects {type, angle, stops} preserved as-is
+
+**Tested Against:** design_28 (9 front + 10 back elements)
+- ✅ 3 wave paths with gradients extract correctly
+- ✅ 2 rects with fill/stroke/radius extract
+- ✅ 2 chips with bg_fill/border/radius extract
+- ✅ Dividers with fill extract
+- ✅ Logo/images with asset_code extract
+
+### Database Migration
+
+Created: `2026_12_21_121434_add_raw_html_to_designs_table.php`
+- Adds `raw_ai_html` longText column (nullable)
+- Stores AI's raw output for debugging & re-extraction
+
+### Commits This Session
+
+1. **2f76262** - FIX: Per-type field extraction (parseHtml complete refactor)
+2. **d651bec** - Add design_28 to mock API (complete test with all element types)
+3. **8276c6e** - Document critical bug (parseHtml reference)
+
+### Next: Integration
+
+- Run migration: `php artisan migrate`
+- Update parseHtml to store raw_ai_html
+- Artisan commands: `layout:reextract`, `layout:from-html`
+- Test design_28 rendering with real paths/gradients/chips
+
+---
+
 # Konva Editor Enhancement – Phase 2.1 Complete
 
 **Session Date:** 2026-12-18  

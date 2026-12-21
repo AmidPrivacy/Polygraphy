@@ -313,6 +313,9 @@ final class HtmlLayoutService implements LayoutGenerator
 
         \Illuminate\Support\Facades\Log::info('Claude response:', ['content' => substr($content, 0, 500)]);
 
+        // Store raw AI HTML for debugging/re-extraction
+        $rawHtml = $content;
+
         // Extract JSON from Claude's response
         $jsonStr = $content;
 
