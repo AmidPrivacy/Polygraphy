@@ -1170,6 +1170,35 @@
             "height": 3,
             "opacity": 1,
             "rotation": 0
+          },
+          {
+            "id": "back_contact_globe_icon",
+            "type": "icon",
+            "name": "globe",
+            "size": 3.5,
+            "icon_color": "#2A4596",
+            "x": 4,
+            "y": 39.5,
+            "width": 4,
+            "height": 4,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "back_contact_globe_text",
+            "type": "text",
+            "text": "capai.az",
+            "font_size_pt": 7,
+            "font_family": "Inter",
+            "font_weight": 500,
+            "color": "#1F2E5C",
+            "align": "left",
+            "x": 9,
+            "y": 40,
+            "width": 30,
+            "height": 3,
+            "opacity": 1,
+            "rotation": 0
           }
         ]
       }
