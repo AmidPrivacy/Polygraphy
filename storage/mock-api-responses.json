@@ -5,29 +5,289 @@
         "side": "front",
         "background": "#2F5BFF",
         "elements": [
-          {"id": "shadow_block", "type": "rect", "text": "", "x": 56, "y": 10, "width": 30, "height": 36, "fill": "#1a1a1a", "stroke": null, "stroke_width_mm": 0, "radius_mm": 0, "opacity": 0.1, "rotation": 0},
-          {"id": "photo_frame", "type": "rect", "text": "", "x": 52, "y": 6, "width": 32, "height": 30, "fill": "#F5F5F5", "stroke": "#2F5BFF", "stroke_width_mm": 1.5, "radius_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "img_1_photo", "type": "image", "text": "", "x": 53.5, "y": 7.5, "width": 29, "height": 27, "asset_code": "img_1", "fit": "contain", "stroke": "#2F5BFF", "stroke_width_mm": 1.5, "radius_mm": 2, "opacity": 1, "rotation": 0},
-          {"id": "logo_card", "type": "rect", "text": "", "x": 62, "y": 38, "width": 20, "height": 6.5, "fill": "#F5F5F5", "stroke": "#2F5BFF", "stroke_width_mm": 1.5, "radius_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "img_2_logo", "type": "image", "text": "", "x": 67, "y": 38.5, "width": 9.8, "height": 5.5, "asset_code": "img_2", "fit": "contain", "stroke": "#2F5BFF", "stroke_width_mm": 1, "radius_mm": 1, "opacity": 1, "rotation": 0},
-          {"id": "name_1", "type": "text", "text": "Amid Haqverdiyev", "x": 4, "y": 5, "width": 46, "height": 15, "font_size_pt": 19, "font_family": "Inter", "font_weight": 800, "color": "#FFFFFF", "align": "left", "line_height": 1.1, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "title_1", "type": "text", "text": "Fullstack & Frontend Web Developer", "x": 4, "y": 21, "width": 44, "height": 9, "font_size_pt": 9, "font_family": "Inter", "font_weight": 500, "color": "#FFFFFF", "align": "left", "line_height": 1.25, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "skills_pill", "type": "rect", "text": "", "x": 4, "y": 35, "width": 44, "height": 10, "fill": "#1a1a1a", "stroke": null, "stroke_width_mm": 0, "radius_mm": 0, "opacity": 0.2, "rotation": 0},
-          {"id": "skills_text", "type": "text", "text": "Laravel • React\nTypeScript • Next.js", "x": 7, "y": 36, "width": 38, "height": 8, "font_size_pt": 7, "font_family": "Inter", "font_weight": 600, "color": "#FFFFFF", "align": "left", "line_height": 1.2, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0}
+          {
+            "id": "shadow_block",
+            "type": "rect",
+            "text": "",
+            "x": 56,
+            "y": 10,
+            "width": 30,
+            "height": 36,
+            "fill": "#1a1a1a",
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "radius_mm": 0,
+            "opacity": 0.1,
+            "rotation": 0
+          },
+          {
+            "id": "photo_frame",
+            "type": "rect",
+            "text": "",
+            "x": 52,
+            "y": 6,
+            "width": 32,
+            "height": 30,
+            "fill": "#F5F5F5",
+            "stroke": "#2F5BFF",
+            "stroke_width_mm": 1.5,
+            "radius_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "img_1_photo",
+            "type": "image",
+            "text": "",
+            "x": 53.5,
+            "y": 7.5,
+            "width": 29,
+            "height": 27,
+            "asset_code": "img_1",
+            "fit": "contain",
+            "stroke": "#2F5BFF",
+            "stroke_width_mm": 1.5,
+            "radius_mm": 2,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "logo_card",
+            "type": "rect",
+            "text": "",
+            "x": 62,
+            "y": 38,
+            "width": 20,
+            "height": 6.5,
+            "fill": "#F5F5F5",
+            "stroke": "#2F5BFF",
+            "stroke_width_mm": 1.5,
+            "radius_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "img_2_logo",
+            "type": "image",
+            "text": "",
+            "x": 67,
+            "y": 38.5,
+            "width": 9.8,
+            "height": 5.5,
+            "asset_code": "img_2",
+            "fit": "contain",
+            "stroke": "#2F5BFF",
+            "stroke_width_mm": 1,
+            "radius_mm": 1,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "name_1",
+            "type": "text",
+            "text": "Amid Haqverdiyev",
+            "x": 4,
+            "y": 5,
+            "width": 46,
+            "height": 15,
+            "font_size_pt": 19,
+            "font_family": "Inter",
+            "font_weight": 800,
+            "color": "#FFFFFF",
+            "align": "left",
+            "line_height": 1.1,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "title_1",
+            "type": "text",
+            "text": "Fullstack & Frontend Web Developer",
+            "x": 4,
+            "y": 21,
+            "width": 44,
+            "height": 9,
+            "font_size_pt": 9,
+            "font_family": "Inter",
+            "font_weight": 500,
+            "color": "#FFFFFF",
+            "align": "left",
+            "line_height": 1.25,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "skills_pill",
+            "type": "rect",
+            "text": "",
+            "x": 4,
+            "y": 35,
+            "width": 44,
+            "height": 10,
+            "fill": "#1a1a1a",
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "radius_mm": 0,
+            "opacity": 0.2,
+            "rotation": 0
+          },
+          {
+            "id": "skills_text",
+            "type": "text",
+            "text": "Laravel • React\nTypeScript • Next.js",
+            "x": 7,
+            "y": 36,
+            "width": 38,
+            "height": 8,
+            "font_size_pt": 7,
+            "font_family": "Inter",
+            "font_weight": 600,
+            "color": "#FFFFFF",
+            "align": "left",
+            "line_height": 1.2,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          }
         ]
       },
       {
         "side": "back",
         "background": "#FFFFFF",
         "elements": [
-          {"id": "accent_bar", "type": "rect", "text": "", "x": 4, "y": 4, "width": 3, "height": 42, "fill": "#2F5BFF", "stroke": null, "stroke_width_mm": 0, "radius_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "name_back", "type": "text", "text": "Amid Haqverdiyev", "x": 12, "y": 5, "width": 48, "height": 7, "font_size_pt": 13, "font_family": "Inter", "font_weight": 800, "color": "#111827", "align": "left", "line_height": 1.2, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "title_back", "type": "text", "text": "Fullstack & Frontend Web Developer", "x": 12, "y": 13, "width": 48, "height": 8, "font_size_pt": 8, "font_family": "Inter", "font_weight": 600, "color": "#2F5BFF", "align": "left", "line_height": 1.2, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "contact_1", "type": "text", "text": "+994 50 000 00 00\namid@example.az\ncapai.az\nBakı, Azərbaycan", "x": 12, "y": 23, "width": 48, "height": 21, "font_size_pt": 9, "font_family": "Inter", "font_weight": 500, "color": "#111827", "align": "left", "line_height": 1.6, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "logo_card_back", "type": "rect", "text": "", "x": 64, "y": 4, "width": 22, "height": 14, "fill": "#F5F5F5", "stroke": "#2F5BFF", "stroke_width_mm": 1.5, "radius_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "img_2_back", "type": "image", "text": "", "x": 65.5, "y": 6, "width": 19, "height": 10, "asset_code": "img_2", "fit": "contain", "stroke": "#2F5BFF", "stroke_width_mm": 1.5, "radius_mm": 2, "opacity": 1, "rotation": 0},
-          {"id": "photo_frame_back", "type": "rect", "text": "", "x": 64, "y": 24, "width": 22, "height": 22, "fill": "#F5F5F5", "stroke": "#2F5BFF", "stroke_width_mm": 1.5, "radius_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "img_1_back", "type": "image", "text": "", "x": 65.5, "y": 26, "width": 19, "height": 18, "asset_code": "img_1", "fit": "contain", "stroke": "#2F5BFF", "stroke_width_mm": 1.5, "radius_mm": 2, "opacity": 1, "rotation": 0}
+          {
+            "id": "accent_bar",
+            "type": "rect",
+            "text": "",
+            "x": 4,
+            "y": 4,
+            "width": 3,
+            "height": 42,
+            "fill": "#2F5BFF",
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "radius_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "name_back",
+            "type": "text",
+            "text": "Amid Haqverdiyev",
+            "x": 12,
+            "y": 5,
+            "width": 48,
+            "height": 7,
+            "font_size_pt": 13,
+            "font_family": "Inter",
+            "font_weight": 800,
+            "color": "#111827",
+            "align": "left",
+            "line_height": 1.2,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "title_back",
+            "type": "text",
+            "text": "Fullstack & Frontend Web Developer",
+            "x": 12,
+            "y": 13,
+            "width": 48,
+            "height": 8,
+            "font_size_pt": 8,
+            "font_family": "Inter",
+            "font_weight": 600,
+            "color": "#2F5BFF",
+            "align": "left",
+            "line_height": 1.2,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "contact_1",
+            "type": "text",
+            "text": "+994 50 000 00 00\namid@example.az\ncapai.az\nBakı, Azərbaycan",
+            "x": 12,
+            "y": 23,
+            "width": 48,
+            "height": 21,
+            "font_size_pt": 9,
+            "font_family": "Inter",
+            "font_weight": 500,
+            "color": "#111827",
+            "align": "left",
+            "line_height": 1.6,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "logo_card_back",
+            "type": "rect",
+            "text": "",
+            "x": 64,
+            "y": 4,
+            "width": 22,
+            "height": 14,
+            "fill": "#F5F5F5",
+            "stroke": "#2F5BFF",
+            "stroke_width_mm": 1.5,
+            "radius_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "img_2_back",
+            "type": "image",
+            "text": "",
+            "x": 65.5,
+            "y": 6,
+            "width": 19,
+            "height": 10,
+            "asset_code": "img_2",
+            "fit": "contain",
+            "stroke": "#2F5BFF",
+            "stroke_width_mm": 1.5,
+            "radius_mm": 2,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "photo_frame_back",
+            "type": "rect",
+            "text": "",
+            "x": 64,
+            "y": 24,
+            "width": 22,
+            "height": 22,
+            "fill": "#F5F5F5",
+            "stroke": "#2F5BFF",
+            "stroke_width_mm": 1.5,
+            "radius_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "img_1_back",
+            "type": "image",
+            "text": "",
+            "x": 65.5,
+            "y": 26,
+            "width": 19,
+            "height": 18,
+            "asset_code": "img_1",
+            "fit": "contain",
+            "stroke": "#2F5BFF",
+            "stroke_width_mm": 1.5,
+            "radius_mm": 2,
+            "opacity": 1,
+            "rotation": 0
+          }
         ]
       }
     ]
@@ -38,29 +298,345 @@
         "side": "front",
         "background": "#F8F9FC",
         "elements": [
-          {"id": "wave_accent", "type": "path", "data": "M0,8 Q22.5,0 45,8 T90,8 L90,16 Q67.5,24 45,16 T0,16 Z", "viewBox": {"width": 90, "height": 16}, "x": 0, "y": 35, "width": 90, "height": 15, "fill": {"type": "linear", "angle": 90, "stops": [{"offset": 0, "color": "#2F5BFF"}, {"offset": 1, "color": "#0E42FF"}]}, "stroke": null, "stroke_width_mm": 0, "opacity": 0.8, "rotation": 0},
-          {"id": "hero_title", "type": "text", "text": "Modern Design", "x": 4, "y": 4, "width": 82, "height": 10, "font_size_pt": 24, "font_family": "Inter", "font_weight": 800, "color": "#1A1A1A", "align": "left", "line_height": 1.1, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "subtitle", "type": "text", "text": "With new element types", "x": 4, "y": 15, "width": 50, "height": 6, "font_size_pt": 12, "font_family": "Inter", "font_weight": 500, "color": "#666666", "align": "left", "line_height": 1.2, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "phone_icon", "type": "icon", "name": "phone", "size": 4, "icon_color": "#2F5BFF", "bg_shape": "circle", "bg_fill": "#F0F4FF", "x": 8, "y": 24, "width": 5, "height": 5, "opacity": 1, "rotation": 0},
-          {"id": "phone_text", "type": "text", "text": "+994 50 000 0000", "x": 14, "y": 24, "width": 30, "height": 5, "font_size_pt": 9, "font_family": "Inter", "font_weight": 500, "color": "#1A1A1A", "align": "left", "line_height": 1.2, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "mail_icon", "type": "icon", "name": "mail", "size": 4, "icon_color": "#FF6B6B", "bg_shape": "circle", "bg_fill": "#FFE5E5", "x": 8, "y": 31, "width": 5, "height": 5, "opacity": 1, "rotation": 0},
-          {"id": "mail_text", "type": "text", "text": "hello@example.az", "x": 14, "y": 31, "width": 30, "height": 5, "font_size_pt": 9, "font_family": "Inter", "font_weight": 500, "color": "#1A1A1A", "align": "left", "line_height": 1.2, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "skills_label", "type": "text", "text": "Skills:", "x": 60, "y": 24, "width": 20, "height": 4, "font_size_pt": 9, "font_family": "Inter", "font_weight": 600, "color": "#1A1A1A", "align": "left", "line_height": 1.2, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "chip_react", "type": "chip", "text": "React", "font_family": "Inter", "font_size_pt": 8, "font_weight": 600, "color": "#2F5BFF", "bg_fill": "#F0F4FF", "border_color": "#2F5BFF", "corner_radius_mm": 2.5, "x": 60, "y": 29, "width": 12, "height": 4, "opacity": 1, "rotation": 0},
-          {"id": "chip_typescript", "type": "chip", "text": "TypeScript", "font_family": "Inter", "font_size_pt": 8, "font_weight": 600, "color": "#00C9A7", "bg_fill": "#E5F9F5", "border_color": "#00C9A7", "corner_radius_mm": 2.5, "x": 73, "y": 29, "width": 15, "height": 4, "opacity": 1, "rotation": 0},
-          {"id": "chip_design", "type": "chip", "text": "Design", "font_family": "Inter", "font_size_pt": 8, "font_weight": 600, "color": "#FF6B6B", "bg_fill": "#FFE5E5", "border_color": "#FF6B6B", "corner_radius_mm": 2.5, "x": 60, "y": 34, "width": 11, "height": 4, "opacity": 1, "rotation": 0},
-          {"id": "divider_accent", "type": "divider", "x": 0, "y": 48.5, "width": 90, "height": 0.5, "fill": "#2F5BFF", "stroke": null, "stroke_width_mm": 0, "opacity": 0.4, "rotation": 0},
-          {"id": "deco_circle", "type": "circle", "x": 72, "y": 8, "width": 12, "height": 12, "fill": {"type": "radial", "cx": 0.5, "cy": 0.5, "r": 0.7, "stops": [{"offset": 0, "color": "#00C9A7"}, {"offset": 1, "color": "#00A580"}]}, "stroke": null, "stroke_width_mm": 0, "shadow": {"color": "#000000", "blur": 4, "offsetX": 1, "offsetY": 1, "opacity": 0.15}, "opacity": 0.6, "rotation": 0}
+          {
+            "id": "wave_accent",
+            "type": "path",
+            "data": "M0,8 Q22.5,0 45,8 T90,8 L90,16 Q67.5,24 45,16 T0,16 Z",
+            "viewBox": {
+              "width": 90,
+              "height": 16
+            },
+            "x": 0,
+            "y": 35,
+            "width": 90,
+            "height": 15,
+            "fill": {
+              "type": "linear",
+              "angle": 90,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#2F5BFF"
+                },
+                {
+                  "offset": 1,
+                  "color": "#0E42FF"
+                }
+              ]
+            },
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "opacity": 0.8,
+            "rotation": 0
+          },
+          {
+            "id": "hero_title",
+            "type": "text",
+            "text": "Modern Design",
+            "x": 4,
+            "y": 4,
+            "width": 82,
+            "height": 10,
+            "font_size_pt": 24,
+            "font_family": "Inter",
+            "font_weight": 800,
+            "color": "#1A1A1A",
+            "align": "left",
+            "line_height": 1.1,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "subtitle",
+            "type": "text",
+            "text": "With new element types",
+            "x": 4,
+            "y": 15,
+            "width": 50,
+            "height": 6,
+            "font_size_pt": 12,
+            "font_family": "Inter",
+            "font_weight": 500,
+            "color": "#666666",
+            "align": "left",
+            "line_height": 1.2,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "phone_icon",
+            "type": "icon",
+            "name": "phone",
+            "size": 4,
+            "icon_color": "#2F5BFF",
+            "bg_shape": "circle",
+            "bg_fill": "#F0F4FF",
+            "x": 8,
+            "y": 24,
+            "width": 5,
+            "height": 5,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "phone_text",
+            "type": "text",
+            "text": "+994 50 000 0000",
+            "x": 14,
+            "y": 24,
+            "width": 30,
+            "height": 5,
+            "font_size_pt": 9,
+            "font_family": "Inter",
+            "font_weight": 500,
+            "color": "#1A1A1A",
+            "align": "left",
+            "line_height": 1.2,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "mail_icon",
+            "type": "icon",
+            "name": "mail",
+            "size": 4,
+            "icon_color": "#FF6B6B",
+            "bg_shape": "circle",
+            "bg_fill": "#FFE5E5",
+            "x": 8,
+            "y": 31,
+            "width": 5,
+            "height": 5,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "mail_text",
+            "type": "text",
+            "text": "hello@example.az",
+            "x": 14,
+            "y": 31,
+            "width": 30,
+            "height": 5,
+            "font_size_pt": 9,
+            "font_family": "Inter",
+            "font_weight": 500,
+            "color": "#1A1A1A",
+            "align": "left",
+            "line_height": 1.2,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "skills_label",
+            "type": "text",
+            "text": "Skills:",
+            "x": 60,
+            "y": 24,
+            "width": 20,
+            "height": 4,
+            "font_size_pt": 9,
+            "font_family": "Inter",
+            "font_weight": 600,
+            "color": "#1A1A1A",
+            "align": "left",
+            "line_height": 1.2,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "chip_react",
+            "type": "chip",
+            "text": "React",
+            "font_family": "Inter",
+            "font_size_pt": 8,
+            "font_weight": 600,
+            "color": "#2F5BFF",
+            "bg_fill": "#F0F4FF",
+            "border_color": "#2F5BFF",
+            "corner_radius_mm": 2.5,
+            "x": 60,
+            "y": 29,
+            "width": 12,
+            "height": 4,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "chip_typescript",
+            "type": "chip",
+            "text": "TypeScript",
+            "font_family": "Inter",
+            "font_size_pt": 8,
+            "font_weight": 600,
+            "color": "#00C9A7",
+            "bg_fill": "#E5F9F5",
+            "border_color": "#00C9A7",
+            "corner_radius_mm": 2.5,
+            "x": 73,
+            "y": 29,
+            "width": 15,
+            "height": 4,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "chip_design",
+            "type": "chip",
+            "text": "Design",
+            "font_family": "Inter",
+            "font_size_pt": 8,
+            "font_weight": 600,
+            "color": "#FF6B6B",
+            "bg_fill": "#FFE5E5",
+            "border_color": "#FF6B6B",
+            "corner_radius_mm": 2.5,
+            "x": 60,
+            "y": 34,
+            "width": 11,
+            "height": 4,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "divider_accent",
+            "type": "divider",
+            "x": 0,
+            "y": 48.5,
+            "width": 90,
+            "height": 0.5,
+            "fill": "#2F5BFF",
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "opacity": 0.4,
+            "rotation": 0
+          },
+          {
+            "id": "deco_circle",
+            "type": "circle",
+            "x": 72,
+            "y": 8,
+            "width": 12,
+            "height": 12,
+            "fill": {
+              "type": "radial",
+              "cx": 0.5,
+              "cy": 0.5,
+              "r": 0.7,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#00C9A7"
+                },
+                {
+                  "offset": 1,
+                  "color": "#00A580"
+                }
+              ]
+            },
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "shadow": {
+              "color": "#000000",
+              "blur": 4,
+              "offsetX": 1,
+              "offsetY": 1,
+              "opacity": 0.15
+            },
+            "opacity": 0.6,
+            "rotation": 0
+          }
         ]
       },
       {
         "side": "back",
         "background": "#FFFFFF",
         "elements": [
-          {"id": "back_divider", "type": "divider", "x": 4, "y": 4, "width": 2, "height": 42, "fill": "#2F5BFF", "stroke": null, "stroke_width_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "back_title", "type": "text", "text": "Modern Design", "x": 12, "y": 5, "width": 70, "height": 8, "font_size_pt": 18, "font_family": "Inter", "font_weight": 800, "color": "#1A1A1A", "align": "left", "line_height": 1.2, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "back_description", "type": "text", "text": "Professional design system with new element types: paths with gradients, icons, chips, circles with shadows, and decorative dividers.", "x": 12, "y": 15, "width": 70, "height": 20, "font_size_pt": 9, "font_family": "Inter", "font_weight": 400, "color": "#666666", "align": "left", "line_height": 1.5, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "wave_bottom", "type": "path", "data": "M0,0 Q22.5,-8 45,0 T90,0 L90,8 Q67.5,16 45,8 T0,8 Z", "viewBox": {"width": 90, "height": 8}, "x": 0, "y": 44, "width": 90, "height": 6, "fill": {"type": "linear", "angle": 180, "stops": [{"offset": 0, "color": "#2F5BFF"}, {"offset": 1, "color": "#0E42FF"}]}, "stroke": null, "stroke_width_mm": 0, "opacity": 0.4, "rotation": 0}
+          {
+            "id": "back_divider",
+            "type": "divider",
+            "x": 4,
+            "y": 4,
+            "width": 2,
+            "height": 42,
+            "fill": "#2F5BFF",
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "back_title",
+            "type": "text",
+            "text": "Modern Design",
+            "x": 12,
+            "y": 5,
+            "width": 70,
+            "height": 8,
+            "font_size_pt": 18,
+            "font_family": "Inter",
+            "font_weight": 800,
+            "color": "#1A1A1A",
+            "align": "left",
+            "line_height": 1.2,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "back_description",
+            "type": "text",
+            "text": "Professional design system with new element types: paths with gradients, icons, chips, circles with shadows, and decorative dividers.",
+            "x": 12,
+            "y": 15,
+            "width": 70,
+            "height": 20,
+            "font_size_pt": 9,
+            "font_family": "Inter",
+            "font_weight": 400,
+            "color": "#666666",
+            "align": "left",
+            "line_height": 1.5,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "wave_bottom",
+            "type": "path",
+            "data": "M0,0 Q22.5,-8 45,0 T90,0 L90,8 Q67.5,16 45,8 T0,8 Z",
+            "viewBox": {
+              "width": 90,
+              "height": 8
+            },
+            "x": 0,
+            "y": 44,
+            "width": 90,
+            "height": 6,
+            "fill": {
+              "type": "linear",
+              "angle": 180,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#2F5BFF"
+                },
+                {
+                  "offset": 1,
+                  "color": "#0E42FF"
+                }
+              ]
+            },
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "opacity": 0.4,
+            "rotation": 0
+          }
         ]
       }
     ]
@@ -71,38 +647,805 @@
         "side": "front",
         "background": "#FFFFFF",
         "elements": [
-          {"id": "wave_light", "type": "path", "data": "M0 34.5 C 21 28.5, 43 39.5, 64 31.5 S 86 21.5, 90 20.5 L90 50 L0 50 Z", "viewBox": {"width": 90, "height": 50}, "x": 0, "y": 0, "width": 90, "height": 50, "fill": "#C5CFEB", "stroke": null, "stroke_width_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "wave_white_line", "type": "path", "data": "M0 38.2 C 21.5 33, 43 42.5, 64.5 36 S 86.2 26.8, 90 26.2", "viewBox": {"width": 90, "height": 50}, "x": 0, "y": 0, "width": 90, "height": 50, "fill": null, "stroke": "#FFFFFF", "stroke_width_mm": 0.7, "line_cap": "round", "line_join": "round", "opacity": 1, "rotation": 0},
-          {"id": "wave_gradient", "type": "path", "data": "M0 40 C 22 35.2, 43 44.2, 64.5 38 S 86.2 29.2, 90 28.8 L90 50 L0 50 Z", "viewBox": {"width": 90, "height": 50}, "x": 0, "y": 0, "width": 90, "height": 50, "fill": {"type": "linear", "angle": 135, "stops": [{"offset": 0, "color": "#4A6BC4"}, {"offset": 1, "color": "#2A4596"}]}, "stroke": null, "stroke_width_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "front_logo", "type": "image", "asset_code": "img_2", "fit": "cover", "x": 38.5, "y": 5.5, "width": 13, "height": 13, "corner_radius_mm": 2.5, "border_width_mm": 0, "shadow": {"color": "#000000", "blur": 1.5, "offsetX": 0.6, "offsetY": 0.6, "opacity": 0.25}, "opacity": 1, "rotation": 0},
-          {"id": "front_name", "type": "text", "text": "AMID HAQVERDIYEV", "x": 22.5, "y": 21.5, "width": 45, "height": 5, "font_size_pt": 11.1, "font_family": "Montserrat", "font_weight": 800, "color": "#1F2E5C", "align": "center", "line_height": 1, "letter_spacing_mm": 0.15, "opacity": 1, "rotation": 0},
-          {"id": "front_role", "type": "text", "text": "FULLSTACK & FRONTEND WEB DEVELOPER", "x": 22.5, "y": 27, "width": 45, "height": 2, "font_size_pt": 4.7, "font_family": "Montserrat", "font_weight": 500, "color": "#7A8BB5", "align": "center", "line_height": 1, "letter_spacing_mm": 0.45, "opacity": 1, "rotation": 0}
+          {
+            "id": "wave_light",
+            "type": "path",
+            "data": "M0 34.5 C 21 28.5, 43 39.5, 64 31.5 S 86 21.5, 90 20.5 L90 50 L0 50 Z",
+            "viewBox": {
+              "width": 90,
+              "height": 50
+            },
+            "x": 0,
+            "y": 0,
+            "width": 90,
+            "height": 50,
+            "fill": "#C5CFEB",
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "wave_white_line",
+            "type": "path",
+            "data": "M0 38.2 C 21.5 33, 43 42.5, 64.5 36 S 86.2 26.8, 90 26.2",
+            "viewBox": {
+              "width": 90,
+              "height": 50
+            },
+            "x": 0,
+            "y": 0,
+            "width": 90,
+            "height": 50,
+            "fill": null,
+            "stroke": "#FFFFFF",
+            "stroke_width_mm": 0.7,
+            "line_cap": "round",
+            "line_join": "round",
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "wave_gradient",
+            "type": "path",
+            "data": "M0 40 C 22 35.2, 43 44.2, 64.5 38 S 86.2 29.2, 90 28.8 L90 50 L0 50 Z",
+            "viewBox": {
+              "width": 90,
+              "height": 50
+            },
+            "x": 0,
+            "y": 0,
+            "width": 90,
+            "height": 50,
+            "fill": {
+              "type": "linear",
+              "angle": 135,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#4A6BC4"
+                },
+                {
+                  "offset": 1,
+                  "color": "#2A4596"
+                }
+              ]
+            },
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "front_logo",
+            "type": "image",
+            "asset_code": "img_2",
+            "fit": "cover",
+            "x": 38.5,
+            "y": 5.5,
+            "width": 13,
+            "height": 13,
+            "corner_radius_mm": 2.5,
+            "border_width_mm": 0,
+            "shadow": {
+              "color": "#000000",
+              "blur": 1.5,
+              "offsetX": 0.6,
+              "offsetY": 0.6,
+              "opacity": 0.25
+            },
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "front_name",
+            "type": "text",
+            "text": "AMID HAQVERDIYEV",
+            "x": 22.5,
+            "y": 21.5,
+            "width": 45,
+            "height": 5,
+            "font_size_pt": 11.1,
+            "font_family": "Montserrat",
+            "font_weight": 800,
+            "color": "#1F2E5C",
+            "align": "center",
+            "line_height": 1,
+            "letter_spacing_mm": 0.15,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "front_role",
+            "type": "text",
+            "text": "FULLSTACK & FRONTEND WEB DEVELOPER",
+            "x": 22.5,
+            "y": 27,
+            "width": 45,
+            "height": 2,
+            "font_size_pt": 4.7,
+            "font_family": "Montserrat",
+            "font_weight": 500,
+            "color": "#7A8BB5",
+            "align": "center",
+            "line_height": 1,
+            "letter_spacing_mm": 0.45,
+            "opacity": 1,
+            "rotation": 0
+          }
         ]
       },
       {
         "side": "back",
         "background": "#FFFFFF",
         "elements": [
-          {"id": "back_curve_light", "type": "path", "data": "M0 0 L 28.5 0 C 32 15, 34.5 33, 38 50 L0 50 Z", "viewBox": {"width": 90, "height": 50}, "x": 0, "y": 0, "width": 90, "height": 50, "fill": "#C5CFEB", "stroke": null, "stroke_width_mm": 0, "opacity": 0.75, "rotation": 0},
-          {"id": "back_curve_line", "type": "path", "data": "M26.2 0 C 29.7 15, 32.2 33, 35.7 50", "viewBox": {"width": 90, "height": 50}, "x": 0, "y": 0, "width": 90, "height": 50, "fill": null, "stroke": "#FFFFFF", "stroke_width_mm": 0.7, "opacity": 1, "rotation": 0},
-          {"id": "back_curve_gradient", "type": "path", "data": "M0 0 L 24.5 0 C 28 15, 30.5 33, 34 50 L0 50 Z", "viewBox": {"width": 90, "height": 50}, "x": 0, "y": 0, "width": 90, "height": 50, "fill": {"type": "linear", "angle": 135, "stops": [{"offset": 0, "color": "#4A6BC4"}, {"offset": 1, "color": "#2A4596"}]}, "stroke": null, "stroke_width_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "back_photo", "type": "image", "asset_code": "img_1", "fit": "cover", "focal_y": 0.25, "x": 5, "y": 5, "width": 17, "height": 21, "corner_radius_mm": 2.5, "border_width_mm": 0.6, "border_color": "#FFFFFF", "shadow": {"color": "#000000", "blur": 2, "offsetX": 0.8, "offsetY": 0.8, "opacity": 0.35}, "opacity": 1, "rotation": 0},
-          {"id": "back_mini_logo", "type": "image", "asset_code": "img_2", "fit": "contain", "x": 5, "y": 37, "width": 8, "height": 8, "corner_radius_mm": 1.8, "border_width_mm": 0.4, "border_color": "#FFFFFF", "opacity": 1, "rotation": 0},
-          {"id": "back_brand_capai", "type": "text", "text": "CAPAI", "x": 14.5, "y": 36.5, "width": 20, "height": 2.5, "font_size_pt": 6, "font_family": "Montserrat", "font_weight": 800, "color": "#FFFFFF", "align": "left", "line_height": 1, "letter_spacing_mm": 0.2, "opacity": 1, "rotation": 0},
-          {"id": "back_brand_webdev", "type": "text", "text": "WEB DEV", "x": 14.5, "y": 39, "width": 20, "height": 1.5, "font_size_pt": 4.3, "font_family": "Montserrat", "font_weight": 600, "color": "#FFFFFF", "align": "left", "line_height": 1.35, "letter_spacing_mm": 0.3, "opacity": 1, "rotation": 0},
-          {"id": "back_name", "type": "text", "text": "AMID HAQVERDIYEV", "x": 41, "y": 5, "width": 44.5, "height": 2.5, "font_size_pt": 9.4, "font_family": "Montserrat", "font_weight": 800, "color": "#1F2E5C", "align": "left", "line_height": 1.05, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "back_role", "type": "text", "text": "Fullstack & Frontend\nWeb Developer", "x": 41, "y": 8, "width": 44.5, "height": 2.5, "font_size_pt": 4.1, "font_family": "Montserrat", "font_weight": 600, "color": "#7A8BB5", "align": "left", "line_height": 1.3, "letter_spacing_mm": 0.18, "opacity": 1, "rotation": 0},
-          {"id": "skill_1", "type": "chip", "text": "Laravel", "font_family": "Montserrat", "font_size_pt": 3.8, "font_weight": 600, "color": "#3D5DB5", "bg_fill": "#EEF2FB", "border_color": "#C5CFEB", "corner_radius_mm": 1, "x": 41, "y": 11.5, "width": 10, "height": 1.5, "opacity": 1, "rotation": 0},
-          {"id": "skill_2", "type": "chip", "text": "React", "font_family": "Montserrat", "font_size_pt": 3.8, "font_weight": 600, "color": "#3D5DB5", "bg_fill": "#EEF2FB", "border_color": "#C5CFEB", "corner_radius_mm": 1, "x": 51.5, "y": 11.5, "width": 8, "height": 1.5, "opacity": 1, "rotation": 0},
-          {"id": "skill_3", "type": "chip", "text": "TypeScript", "font_family": "Montserrat", "font_size_pt": 3.8, "font_weight": 600, "color": "#3D5DB5", "bg_fill": "#EEF2FB", "border_color": "#C5CFEB", "corner_radius_mm": 1, "x": 60, "y": 11.5, "width": 12.5, "height": 1.5, "opacity": 1, "rotation": 0},
-          {"id": "skill_4", "type": "chip", "text": "Next.js", "font_family": "Montserrat", "font_size_pt": 3.8, "font_weight": 600, "color": "#3D5DB5", "bg_fill": "#EEF2FB", "border_color": "#C5CFEB", "corner_radius_mm": 1, "x": 73, "y": 11.5, "width": 10, "height": 1.5, "opacity": 1, "rotation": 0},
-          {"id": "divider", "type": "divider", "x": 41, "y": 14.3, "width": 10, "height": 0.25, "fill": "#3D5DB5", "stroke": null, "stroke_width_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "contact_1", "type": "text", "text": "+994 50 000 00 00", "x": 41, "y": 16, "width": 44, "height": 1.6, "font_size_pt": 4.5, "font_family": "Montserrat", "font_weight": 500, "color": "#1F2E5C", "align": "left", "line_height": 1, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "contact_2", "type": "text", "text": "amid@example.az", "x": 41, "y": 18, "width": 44, "height": 1.6, "font_size_pt": 4.5, "font_family": "Montserrat", "font_weight": 500, "color": "#1F2E5C", "align": "left", "line_height": 1, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "contact_3", "type": "text", "text": "capai.az", "x": 41, "y": 20, "width": 44, "height": 1.6, "font_size_pt": 4.5, "font_family": "Montserrat", "font_weight": 500, "color": "#1F2E5C", "align": "left", "line_height": 1, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0},
-          {"id": "contact_4", "type": "text", "text": "Bakı, Azərbaycan", "x": 41, "y": 22, "width": 44, "height": 1.6, "font_size_pt": 4.5, "font_family": "Montserrat", "font_weight": 500, "color": "#1F2E5C", "align": "left", "line_height": 1, "letter_spacing_mm": 0, "opacity": 1, "rotation": 0}
+          {
+            "id": "back_curve_light",
+            "type": "path",
+            "data": "M0 0 L 28.5 0 C 32 15, 34.5 33, 38 50 L0 50 Z",
+            "viewBox": {
+              "width": 90,
+              "height": 50
+            },
+            "x": 0,
+            "y": 0,
+            "width": 90,
+            "height": 50,
+            "fill": "#C5CFEB",
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "opacity": 0.75,
+            "rotation": 0
+          },
+          {
+            "id": "back_curve_line",
+            "type": "path",
+            "data": "M26.2 0 C 29.7 15, 32.2 33, 35.7 50",
+            "viewBox": {
+              "width": 90,
+              "height": 50
+            },
+            "x": 0,
+            "y": 0,
+            "width": 90,
+            "height": 50,
+            "fill": null,
+            "stroke": "#FFFFFF",
+            "stroke_width_mm": 0.7,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "back_curve_gradient",
+            "type": "path",
+            "data": "M0 0 L 24.5 0 C 28 15, 30.5 33, 34 50 L0 50 Z",
+            "viewBox": {
+              "width": 90,
+              "height": 50
+            },
+            "x": 0,
+            "y": 0,
+            "width": 90,
+            "height": 50,
+            "fill": {
+              "type": "linear",
+              "angle": 135,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#4A6BC4"
+                },
+                {
+                  "offset": 1,
+                  "color": "#2A4596"
+                }
+              ]
+            },
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "back_photo",
+            "type": "image",
+            "asset_code": "img_1",
+            "fit": "cover",
+            "focal_y": 0.25,
+            "x": 5,
+            "y": 5,
+            "width": 17,
+            "height": 21,
+            "corner_radius_mm": 2.5,
+            "border_width_mm": 0.6,
+            "border_color": "#FFFFFF",
+            "shadow": {
+              "color": "#000000",
+              "blur": 2,
+              "offsetX": 0.8,
+              "offsetY": 0.8,
+              "opacity": 0.35
+            },
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "back_mini_logo",
+            "type": "image",
+            "asset_code": "img_2",
+            "fit": "contain",
+            "x": 5,
+            "y": 37,
+            "width": 8,
+            "height": 8,
+            "corner_radius_mm": 1.8,
+            "border_width_mm": 0.4,
+            "border_color": "#FFFFFF",
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "back_brand_capai",
+            "type": "text",
+            "text": "CAPAI",
+            "x": 14.5,
+            "y": 36.5,
+            "width": 20,
+            "height": 2.5,
+            "font_size_pt": 6,
+            "font_family": "Montserrat",
+            "font_weight": 800,
+            "color": "#FFFFFF",
+            "align": "left",
+            "line_height": 1,
+            "letter_spacing_mm": 0.2,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "back_brand_webdev",
+            "type": "text",
+            "text": "WEB DEV",
+            "x": 14.5,
+            "y": 39,
+            "width": 20,
+            "height": 1.5,
+            "font_size_pt": 4.3,
+            "font_family": "Montserrat",
+            "font_weight": 600,
+            "color": "#FFFFFF",
+            "align": "left",
+            "line_height": 1.35,
+            "letter_spacing_mm": 0.3,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "back_name",
+            "type": "text",
+            "text": "AMID HAQVERDIYEV",
+            "x": 41,
+            "y": 5,
+            "width": 44.5,
+            "height": 2.5,
+            "font_size_pt": 9.4,
+            "font_family": "Montserrat",
+            "font_weight": 800,
+            "color": "#1F2E5C",
+            "align": "left",
+            "line_height": 1.05,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "back_role",
+            "type": "text",
+            "text": "Fullstack & Frontend\nWeb Developer",
+            "x": 41,
+            "y": 8,
+            "width": 44.5,
+            "height": 2.5,
+            "font_size_pt": 4.1,
+            "font_family": "Montserrat",
+            "font_weight": 600,
+            "color": "#7A8BB5",
+            "align": "left",
+            "line_height": 1.3,
+            "letter_spacing_mm": 0.18,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "skill_1",
+            "type": "chip",
+            "text": "Laravel",
+            "font_family": "Montserrat",
+            "font_size_pt": 3.8,
+            "font_weight": 600,
+            "color": "#3D5DB5",
+            "bg_fill": "#EEF2FB",
+            "border_color": "#C5CFEB",
+            "corner_radius_mm": 1,
+            "x": 41,
+            "y": 11.5,
+            "width": 10,
+            "height": 1.5,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "skill_2",
+            "type": "chip",
+            "text": "React",
+            "font_family": "Montserrat",
+            "font_size_pt": 3.8,
+            "font_weight": 600,
+            "color": "#3D5DB5",
+            "bg_fill": "#EEF2FB",
+            "border_color": "#C5CFEB",
+            "corner_radius_mm": 1,
+            "x": 51.5,
+            "y": 11.5,
+            "width": 8,
+            "height": 1.5,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "skill_3",
+            "type": "chip",
+            "text": "TypeScript",
+            "font_family": "Montserrat",
+            "font_size_pt": 3.8,
+            "font_weight": 600,
+            "color": "#3D5DB5",
+            "bg_fill": "#EEF2FB",
+            "border_color": "#C5CFEB",
+            "corner_radius_mm": 1,
+            "x": 60,
+            "y": 11.5,
+            "width": 12.5,
+            "height": 1.5,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "skill_4",
+            "type": "chip",
+            "text": "Next.js",
+            "font_family": "Montserrat",
+            "font_size_pt": 3.8,
+            "font_weight": 600,
+            "color": "#3D5DB5",
+            "bg_fill": "#EEF2FB",
+            "border_color": "#C5CFEB",
+            "corner_radius_mm": 1,
+            "x": 73,
+            "y": 11.5,
+            "width": 10,
+            "height": 1.5,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "divider",
+            "type": "divider",
+            "x": 41,
+            "y": 14.3,
+            "width": 10,
+            "height": 0.25,
+            "fill": "#3D5DB5",
+            "stroke": null,
+            "stroke_width_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "contact_1",
+            "type": "text",
+            "text": "+994 50 000 00 00",
+            "x": 41,
+            "y": 16,
+            "width": 44,
+            "height": 1.6,
+            "font_size_pt": 4.5,
+            "font_family": "Montserrat",
+            "font_weight": 500,
+            "color": "#1F2E5C",
+            "align": "left",
+            "line_height": 1,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "contact_2",
+            "type": "text",
+            "text": "amid@example.az",
+            "x": 41,
+            "y": 18,
+            "width": 44,
+            "height": 1.6,
+            "font_size_pt": 4.5,
+            "font_family": "Montserrat",
+            "font_weight": 500,
+            "color": "#1F2E5C",
+            "align": "left",
+            "line_height": 1,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "contact_3",
+            "type": "text",
+            "text": "capai.az",
+            "x": 41,
+            "y": 20,
+            "width": 44,
+            "height": 1.6,
+            "font_size_pt": 4.5,
+            "font_family": "Montserrat",
+            "font_weight": 500,
+            "color": "#1F2E5C",
+            "align": "left",
+            "line_height": 1,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "contact_4",
+            "type": "text",
+            "text": "Bakı, Azərbaycan",
+            "x": 41,
+            "y": 22,
+            "width": 44,
+            "height": 1.6,
+            "font_size_pt": 4.5,
+            "font_family": "Montserrat",
+            "font_weight": 500,
+            "color": "#1F2E5C",
+            "align": "left",
+            "line_height": 1,
+            "letter_spacing_mm": 0,
+            "opacity": 1,
+            "rotation": 0
+          }
         ]
       }
     ]
+  },
+  "design_28": {
+    "data": {
+      "id": 28,
+      "product_id": 1,
+      "title": "Amid Haqverdiyev - Business Card",
+      "layout_json": {
+        "version": 1,
+        "unit": "mm",
+        "canvas": {
+          "width_mm": 90,
+          "height_mm": 50,
+          "bleed_mm": 2,
+          "safe_margin_mm": 4
+        },
+        "pages": [
+          {
+            "side": "front",
+            "background": "#FFFFFF",
+            "elements": [
+              {
+                "id": "front_bg_glow",
+                "type": "rect",
+                "x": -2,
+                "y": -2,
+                "width": 60,
+                "height": 36,
+                "fill": "#F0F4FF",
+                "opacity": 0.3,
+                "rotation": 0
+              },
+              {
+                "id": "front_logo_frame",
+                "type": "rect",
+                "x": 38.5,
+                "y": 4,
+                "width": 13,
+                "height": 13,
+                "fill": "#FFFFFF",
+                "stroke": "#E0E5FF",
+                "stroke_width_mm": 0.8,
+                "rotation": 0
+              },
+              {
+                "id": "front_logo_img",
+                "type": "image",
+                "x": 39.3,
+                "y": 4.8,
+                "width": 11.4,
+                "height": 11.4,
+                "asset_code": "img_2",
+                "fit": "contain",
+                "rotation": 0
+              },
+              {
+                "id": "front_name",
+                "type": "text",
+                "text": "AMİD HAQVERDİYEV",
+                "x": 4,
+                "y": 18.5,
+                "width": 82,
+                "height": 6.5,
+                "font_size_pt": 15,
+                "font_family": "Montserrat",
+                "font_weight": 800,
+                "color": "#1F2E5C",
+                "align": "center",
+                "letter_spacing_mm": 0.3,
+                "rotation": 0
+              },
+              {
+                "id": "front_title",
+                "type": "text",
+                "text": "FULLSTACK & FRONTEND WEB DEVELOPER",
+                "x": 4,
+                "y": 25.3,
+                "width": 82,
+                "height": 3.5,
+                "font_size_pt": 6,
+                "font_family": "Inter",
+                "font_weight": 600,
+                "color": "#7A8BB5",
+                "align": "center",
+                "letter_spacing_mm": 0.45,
+                "rotation": 0
+              },
+              {
+                "id": "front_center_rule",
+                "type": "divider",
+                "x": 41,
+                "y": 29.6,
+                "width": 8,
+                "height": 0.5,
+                "fill": "#E0E5FF",
+                "rotation": 0
+              },
+              {
+                "id": "front_wave_back",
+                "type": "path",
+                "data": "M-2,19 Q23,0 46,19 T94,19 L94,53 L-2,53 Z",
+                "viewBox": {
+                  "width": 94,
+                  "height": 53
+                },
+                "x": -2,
+                "y": 33,
+                "width": 94,
+                "height": 19,
+                "fill": "#E8ECFD",
+                "rotation": 0
+              },
+              {
+                "id": "front_wave_light_line",
+                "type": "path",
+                "data": "M-2,17 Q23,0 46,17 T94,17",
+                "viewBox": {
+                  "width": 94,
+                  "height": 17
+                },
+                "x": -2,
+                "y": 35,
+                "width": 94,
+                "height": 17,
+                "fill": null,
+                "stroke": "#C5CFEB",
+                "stroke_width_mm": 0.5,
+                "opacity": 0.9,
+                "rotation": 0
+              },
+              {
+                "id": "front_wave_front",
+                "type": "path",
+                "data": "M-2,14 Q23,0 46,14 T94,14 L94,52 L-2,52 Z",
+                "viewBox": {
+                  "width": 94,
+                  "height": 52
+                },
+                "x": -2,
+                "y": 38,
+                "width": 94,
+                "height": 14,
+                "fill": {
+                  "type": "linear",
+                  "angle": 90,
+                  "stops": [
+                    {
+                      "offset": 0,
+                      "color": "#4A6BC4"
+                    },
+                    {
+                      "offset": 1,
+                      "color": "#2A4596"
+                    }
+                  ]
+                },
+                "rotation": 0
+              }
+            ]
+          },
+          {
+            "side": "back",
+            "background": "#F7F9FD",
+            "elements": [
+              {
+                "id": "back_accent_bar",
+                "type": "divider",
+                "x": 4,
+                "y": 5,
+                "width": 10,
+                "height": 0.8,
+                "fill": "#4A6BC4",
+                "rotation": 0
+              },
+              {
+                "id": "back_name",
+                "type": "text",
+                "text": "Amid Haqverdiyev",
+                "x": 4,
+                "y": 8,
+                "width": 52,
+                "height": 7,
+                "font_size_pt": 16,
+                "font_family": "Montserrat",
+                "font_weight": 700,
+                "color": "#1F2E5C",
+                "align": "left",
+                "rotation": 0
+              },
+              {
+                "id": "back_title",
+                "type": "text",
+                "text": "FULLSTACK & FRONTEND WEB DEVELOPER",
+                "x": 4,
+                "y": 15.5,
+                "width": 52,
+                "height": 3.5,
+                "font_size_pt": 5,
+                "font_family": "Inter",
+                "font_weight": 600,
+                "color": "#7A8BB5",
+                "align": "left",
+                "letter_spacing_mm": 0.35,
+                "rotation": 0
+              },
+              {
+                "id": "back_chip_fullstack",
+                "type": "chip",
+                "text": "Fullstack",
+                "x": 4,
+                "y": 23,
+                "width": 17,
+                "height": 5,
+                "font_size_pt": 7,
+                "font_family": "Inter",
+                "font_weight": 600,
+                "color": "#2A4596",
+                "bg_fill": "#E8ECFD",
+                "border_color": "#2A4596",
+                "corner_radius_mm": 2.5,
+                "rotation": 0
+              },
+              {
+                "id": "back_chip_frontend",
+                "type": "chip",
+                "text": "Frontend",
+                "x": 23,
+                "y": 23,
+                "width": 17,
+                "height": 5,
+                "font_size_pt": 7,
+                "font_family": "Inter",
+                "font_weight": 600,
+                "color": "#2A4596",
+                "bg_fill": "#E8ECFD",
+                "border_color": "#2A4596",
+                "corner_radius_mm": 2.5,
+                "rotation": 0
+              },
+              {
+                "id": "back_photo_img",
+                "type": "image",
+                "x": 62,
+                "y": 5,
+                "width": 24,
+                "height": 24,
+                "asset_code": "img_1",
+                "fit": "contain",
+                "rotation": 0
+              },
+              {
+                "id": "back_footer_bg",
+                "type": "rect",
+                "x": -2,
+                "y": 36,
+                "width": 94,
+                "height": 16,
+                "fill": {
+                  "type": "linear",
+                  "angle": 180,
+                  "stops": [
+                    {
+                      "offset": 0,
+                      "color": "#4A6BC4"
+                    },
+                    {
+                      "offset": 1,
+                      "color": "#2A4596"
+                    }
+                  ]
+                },
+                "rotation": 0
+              },
+              {
+                "id": "back_footer_line",
+                "type": "divider",
+                "x": -2,
+                "y": 36,
+                "width": 94,
+                "height": 0.4,
+                "fill": "#FFFFFF",
+                "opacity": 0.5,
+                "rotation": 0
+              },
+              {
+                "id": "back_footer_logo",
+                "type": "image",
+                "x": 4,
+                "y": 38.5,
+                "width": 14,
+                "height": 8,
+                "asset_code": "img_2",
+                "fit": "contain",
+                "rotation": 0
+              },
+              {
+                "id": "back_footer_text",
+                "type": "text",
+                "text": "WEB DEVELOPER",
+                "x": 40,
+                "y": 40.5,
+                "width": 46,
+                "height": 4,
+                "font_size_pt": 7,
+                "font_family": "Inter",
+                "font_weight": 600,
+                "color": "#C5CFEB",
+                "align": "right",
+                "letter_spacing_mm": 0.6,
+                "rotation": 0
+              }
+            ]
+          }
+        ]
+      },
+      "ai_generations_used": 12,
+      "local_saves_count": 28,
+      "share_as_template": false,
+      "updated_at": "2026-12-21T12:08:36+00:00"
+    },
+    "meta": {
+      "used_fallback": false,
+      "ai_generations": {
+        "used": 12,
+        "limit": 12,
+        "remaining": 0
+      },
+      "debug": {
+        "layout_mode": "html",
+        "layout_generator": "HtmlLayoutService"
+      }
+    }
   }
 }
