@@ -487,29 +487,54 @@ function IconPlaceholder({ el }: { el: any }) {
 function ChipContent({ el }: { el: ChipElement }) {
     const paddingX = 1.2; // mm default padding
     const minFontPt = 5;
-    let fontSizePt = el.font_size_pt;
-    let fontSizeMm = fontSizePt * PT_TO_MM;
-    let chipWidth = el.width;
+    const [fontSizePt, setFontSizePt] = React.useState(el.font_size_pt);
+    const [chipWidth, setChipWidth] = React.useState(el.width);
+    const fontSizeMm = fontSizePt * PT_TO_MM;
 
-    // Measure text width and auto-fit if needed (Konva will measure once rendered)
-    // This is approximate using character width estimation
-    const textCharWidth = fontSizeMm * 0.5; // rough estimate: char width ≈ 50% of font size
-    const estimatedTextWidth = el.text.length * textCharWidth;
-    const minChipWidth = estimatedTextWidth + paddingX * 2;
-
-    // If text would overflow: try to grow chip first, then shrink font
-    if (estimatedTextWidth > el.width - paddingX * 2) {
-        // Check if we can grow the chip (not past safe zone - roughly 82mm wide for 90mm canvas)
-        if (minChipWidth < 82) {
-            chipWidth = minChipWidth;
-        } else {
-            // Must shrink font
-            while (fontSizePt > minFontPt && estimatedTextWidth * (fontSizePt / el.font_size_pt) > el.width - paddingX * 2) {
-                fontSizePt -= 0.5;
+    // Measure real text width using Konva after fonts load
+    React.useEffect(() => {
+        const measureAndFit = async () => {
+            // Wait for fonts to load
+            if (typeof document !== 'undefined' && (document as any).fonts?.ready) {
+                try {
+                    await (document as any).fonts.ready;
+                } catch (e) {
+                    console.debug('Font loading failed:', e);
+                }
             }
-            fontSizeMm = fontSizePt * PT_TO_MM;
-        }
-    }
+
+            // Create temporary Konva text to measure
+            try {
+                const konva = await import('konva/lib/index.js').then(m => m.default);
+                const tempText = new konva.Text({
+                    text: el.text,
+                    fontFamily: el.font_family ?? 'Inter',
+                    fontSize: fontSizeMm,
+                    fontStyle: String(el.font_weight === 600 ? 'bold' : 'normal'),
+                    letterSpacing: 0,
+                });
+                const textWidth = tempText.width();
+
+                // Auto-fit if text overflows
+                if (textWidth > el.width - paddingX * 2) {
+                    const minChipWidth = textWidth + paddingX * 2;
+
+                    // Try to grow chip (max ~82mm safe zone)
+                    if (minChipWidth < 82) {
+                        setChipWidth(minChipWidth);
+                    } else {
+                        // Must shrink font
+                        const newFontPt = Math.max(minFontPt, el.font_size_pt * ((el.width - paddingX * 2) / textWidth));
+                        setFontSizePt(newFontPt);
+                    }
+                }
+            } catch (e) {
+                console.debug('Could not measure text with Konva:', e);
+            }
+        };
+
+        measureAndFit();
+    }, [el.text, fontSizeMm, el.font_family, el.font_weight, el.width]);
 
     const cornerRadiusMm = el.corner_radius_mm ?? 2;
     const borderColor = el.border_color ?? '#999999';
