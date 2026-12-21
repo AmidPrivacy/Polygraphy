@@ -1205,6 +1205,14 @@
     ]
   },
   "design_28": {
+    "version": 1,
+    "unit": "mm",
+    "canvas": {
+      "width_mm": 90,
+      "height_mm": 50,
+      "bleed_mm": 2,
+      "safe_margin_mm": 4
+    },
     "pages": [
       {
         "side": "front",
@@ -1599,7 +1607,7 @@
             "id": "back_footer_logo",
             "type": "img",
             "x": 4,
-            "y": 41.8,
+            "y": 39.5,
             "width": 11,
             "height": 6.2,
             "opacity": 1,
@@ -1614,7 +1622,7 @@
             "id": "back_footer_text",
             "type": "text",
             "x": 40,
-            "y": 43.4,
+            "y": 42,
             "width": 46,
             "height": 3.5,
             "opacity": 1,
