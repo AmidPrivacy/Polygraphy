@@ -114,6 +114,13 @@ final class HtmlLayoutService implements LayoutGenerator
         SHADOW (optional on circle, rect, path, image):
         - shadow: { color: "#RRGGBB", blur: 2-6, offsetX: 1-2, offsetY: 1-2, opacity: 0.1-0.3 }
 
+        CONTACTS (IF USER PROVIDED):
+        - MANDATORY when user provides phone/email/website/location
+        - type: "icon" with name: "phone" | "mail" | "globe" | "map-pin"
+        - Pair with text element showing the actual value
+        - Position: bottom of back page or separated section
+        - NEVER drop contact information — if user gave it, include it
+
         BACKGROUND & BORDERS:
         - Front: Use vibrant accent color (#2F5BFF, #FF6B6B, #00C9A7, etc.)
         - Back: MUST be WHITE (#FFFFFF) or VERY LIGHT color (#F5F5F5, #FAFAFA)
@@ -123,30 +130,24 @@ final class HtmlLayoutService implements LayoutGenerator
         Position on 90x50mm canvas:
         - Text: x 4-51mm, y 4-46mm
         - Images: x 54-82mm, y 4-46mm (right side for photos)
-        - Font: name 20pt, title 12pt, contact 9pt
+        - Contacts: bottom 10mm for icons + text
+        - Font: name 15-20pt, title 6-9pt, contact 5-7pt
 
-        EXAMPLE - Modern design with new types:
-        {
-          "id": "wave_accent", "type": "path",
-          "data": "M0,8 Q22.5,0 45,8 T90,8 L90,16 Q67.5,24 45,16 T0,16 Z",
-          "viewBox": {"width": 90, "height": 16},
-          "x": 0, "y": 35, "width": 90, "height": 15,
-          "fill": {"type": "linear", "angle": 90, "stops": [{"offset": 0, "color": "#2F5BFF"}, {"offset": 1, "color": "#0E42FF"}]},
-          "stroke": null, "stroke_width_mm": 0, "opacity": 0.8
-        }
-        {
-          "id": "phone_icon", "type": "icon",
-          "name": "phone", "size": 4, "icon_color": "#2F5BFF",
-          "bg_shape": "circle", "bg_fill": "#F0F4FF",
-          "x": 10, "y": 38, "width": 5, "height": 5, "opacity": 1, "rotation": 0
-        }
-        {
-          "id": "skills_chip", "type": "chip",
-          "text": "React", "font_family": "Inter", "font_size_pt": 8, "font_weight": 600,
-          "color": "#2F5BFF", "bg_fill": "#F0F4FF", "border_color": "#2F5BFF",
-          "corner_radius_mm": 2.5,
-          "x": 20, "y": 38, "width": 15, "height": 5, "opacity": 1, "rotation": 0
-        }
+        IMAGES - PHOTO FIT:
+        - Portrait/headshot photos: fit: "cover" (crop to frame)
+        - Logos: fit: "contain" (scale to fit without crop)
+        - If user provides fit in image metadata, respect it
+
+        REAL EXAMPLE - Golden Business Card (Amid Haqverdiyev):
+        See storage/mock-api-responses.json "golden_business_card" for COMPLETE reference:
+        - FRONT: logo (img_2), name (Montserrat 800 15pt), role (Inter 600 6pt),
+                 divider, 3 wave paths (solid fill + stroke-only line + linear gradient)
+        - BACK: accent bar, name, role, 2 skill chips (Fullstack/Frontend with bg_fill + border),
+                photo (img_1), footer rect (gradient), footer text
+        - ALL paths have: data (SVG path string), viewBox, fill (solid or gradient object)
+        - ALL chips have: text, font properties, bg_fill, border_color, corner_radius_mm
+        - ALL images: asset_code, fit (contain or cover)
+        - Use this structure as your TEMPLATE for all business card designs
         PROMPT;
 
     public function generate(
