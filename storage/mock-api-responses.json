@@ -1112,6 +1112,64 @@
             "letter_spacing_mm": 0,
             "opacity": 1,
             "rotation": 0
+          },
+          {
+            "id": "back_contact_phone_icon",
+            "type": "icon",
+            "name": "phone",
+            "size": 3.5,
+            "icon_color": "#2A4596",
+            "x": 4,
+            "y": 32,
+            "width": 4,
+            "height": 4,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "back_contact_phone_text",
+            "type": "text",
+            "text": "+994 (50) 123-45-67",
+            "font_size_pt": 7,
+            "font_family": "Inter",
+            "font_weight": 500,
+            "color": "#1F2E5C",
+            "align": "left",
+            "x": 9,
+            "y": 32.5,
+            "width": 30,
+            "height": 3,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "back_contact_mail_icon",
+            "type": "icon",
+            "name": "mail",
+            "size": 3.5,
+            "icon_color": "#2A4596",
+            "x": 4,
+            "y": 36,
+            "width": 4,
+            "height": 4,
+            "opacity": 1,
+            "rotation": 0
+          },
+          {
+            "id": "back_contact_mail_text",
+            "type": "text",
+            "text": "amid@example.com",
+            "font_size_pt": 7,
+            "font_family": "Inter",
+            "font_weight": 500,
+            "color": "#1F2E5C",
+            "align": "left",
+            "x": 9,
+            "y": 36.5,
+            "width": 30,
+            "height": 3,
+            "opacity": 1,
+            "rotation": 0
           }
         ]
       }
