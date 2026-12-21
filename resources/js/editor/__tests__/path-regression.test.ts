@@ -34,7 +34,7 @@ describe('Path Rendering Regression', () => {
 
     it('golden_business_card has logo on front', () => {
         const front = DESIGN_28_MOCK.layout_json.pages[0];
-        const logo = front.elements.find(e => e.asset_code === 'img_2');
+        const logo = front.elements.find(e => e.type === 'img' && (e as any).asset_code === 'img_2');
 
         expect(logo).toBeDefined();
         expect(logo?.type).toBe('img');

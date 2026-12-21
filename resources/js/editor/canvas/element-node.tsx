@@ -164,7 +164,7 @@ function ImageContent({
     image,
     url,
 }: {
-    el: ImageElement;
+    el: ImgElement;
     image: HTMLImageElement | null;
     url?: string;
 }) {

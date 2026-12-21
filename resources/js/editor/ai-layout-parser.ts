@@ -9,12 +9,16 @@ export async function parseAiHtmlLayout(
     return aiLayout;
 }
 
+// DEPRECATED: Backend (HtmlLayoutService) now extracts JSON → Konva layout
+// This function is no longer needed as parsing happens server-side
+// Keeping structure for reference only - DO NOT USE
+/*
 function extractElementsFromHtml(
     html: string,
     background: string,
     userAssets: Asset[],
     pageIdx: number
-): LayoutElement[] {
+): any[] {
     if (!html) {
         console.warn('⚠️ No HTML to parse');
         return [];
@@ -212,3 +216,4 @@ function enforceLayoutStructure(elements: LayoutElement[]): LayoutElement[] {
         return el;
     });
 }
+*/

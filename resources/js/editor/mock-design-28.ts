@@ -84,7 +84,7 @@ export const DESIGN_28_MOCK: Design = {
           },
           {
             "id": "front_logo",
-            "type": "image",
+            "type": "img",
             "asset_code": "img_2",
             "fit": "cover",
             "x": 38.5,
@@ -119,7 +119,7 @@ export const DESIGN_28_MOCK: Design = {
             "line_height": 1,
             "letter_spacing_mm": 0.15,
             "opacity": 1,
-            "rotation": 0
+            "font_style": "normal", "rotation": 0
           },
           {
             "id": "front_role",
@@ -137,7 +137,7 @@ export const DESIGN_28_MOCK: Design = {
             "line_height": 1,
             "letter_spacing_mm": 0.45,
             "opacity": 1,
-            "rotation": 0
+            "font_style": "normal", "rotation": 0
           }
         ]
       },
@@ -214,7 +214,7 @@ export const DESIGN_28_MOCK: Design = {
           },
           {
             "id": "back_photo",
-            "type": "image",
+            "type": "img",
             "asset_code": "img_1",
             "fit": "cover",
             "focal_y": 0.25,
@@ -237,7 +237,7 @@ export const DESIGN_28_MOCK: Design = {
           },
           {
             "id": "back_mini_logo",
-            "type": "image",
+            "type": "img",
             "asset_code": "img_2",
             "fit": "contain",
             "x": 5,
@@ -266,7 +266,7 @@ export const DESIGN_28_MOCK: Design = {
             "line_height": 1,
             "letter_spacing_mm": 0.2,
             "opacity": 1,
-            "rotation": 0
+            "font_style": "normal", "rotation": 0
           },
           {
             "id": "back_brand_webdev",
@@ -284,7 +284,7 @@ export const DESIGN_28_MOCK: Design = {
             "line_height": 1.35,
             "letter_spacing_mm": 0.3,
             "opacity": 1,
-            "rotation": 0
+            "font_style": "normal", "rotation": 0
           },
           {
             "id": "back_name",
@@ -302,7 +302,7 @@ export const DESIGN_28_MOCK: Design = {
             "line_height": 1.05,
             "letter_spacing_mm": 0,
             "opacity": 1,
-            "rotation": 0
+            "font_style": "normal", "rotation": 0
           },
           {
             "id": "back_role",
@@ -320,7 +320,7 @@ export const DESIGN_28_MOCK: Design = {
             "line_height": 1.3,
             "letter_spacing_mm": 0.18,
             "opacity": 1,
-            "rotation": 0
+            "font_style": "normal", "rotation": 0
           },
           {
             "id": "skill_1",
@@ -423,7 +423,7 @@ export const DESIGN_28_MOCK: Design = {
             "line_height": 1,
             "letter_spacing_mm": 0,
             "opacity": 1,
-            "rotation": 0
+            "font_style": "normal", "rotation": 0
           },
           {
             "id": "contact_2",
@@ -441,7 +441,7 @@ export const DESIGN_28_MOCK: Design = {
             "line_height": 1,
             "letter_spacing_mm": 0,
             "opacity": 1,
-            "rotation": 0
+            "font_style": "normal", "rotation": 0
           },
           {
             "id": "contact_3",
@@ -459,7 +459,7 @@ export const DESIGN_28_MOCK: Design = {
             "line_height": 1,
             "letter_spacing_mm": 0,
             "opacity": 1,
-            "rotation": 0
+            "font_style": "normal", "rotation": 0
           },
           {
             "id": "contact_4",
@@ -477,7 +477,7 @@ export const DESIGN_28_MOCK: Design = {
             "line_height": 1,
             "letter_spacing_mm": 0,
             "opacity": 1,
-            "rotation": 0
+            "font_style": "normal", "rotation": 0
           }
         ]
       }

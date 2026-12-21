@@ -37,7 +37,7 @@ export interface GradientStop {
     color: Hex;
 }
 
-export type Fill = Hex | LinearGradient | RadialGradient;
+export type Fill = Hex | LinearGradient | RadialGradient | null;
 
 export interface Shadow {
     color: Hex;
