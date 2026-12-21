@@ -146,10 +146,16 @@ class DesignController extends Controller
 
         $layoutMode = env('ANTHROPIC_LAYOUT_MODE', 'json');
 
+        // Create asset map: asset_code → url for frontend image resolution
+        $assetMap = collect($assets)->mapWithKeys(fn ($asset) => [
+            $asset['asset_code'] => $asset['url']
+        ])->all();
+
         return DesignResource::make($result->design)
             ->additional(['meta' => [
                 'used_fallback' => $result->usedFallback,
                 'ai_generations' => $request->user()->refresh()->aiAllowance(),
+                'assets_map' => $assetMap, // ✅ asset_code → URL mapping for image resolution
                 'debug' => [
                     'layout_mode' => $layoutMode,
                     'layout_generator' => $layoutMode === 'html' ? 'HtmlLayoutService' : 'ClaudeLayoutService',
