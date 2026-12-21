@@ -6,6 +6,7 @@ import { parseAiHtmlLayout } from './ai-layout-parser';
 import { t } from './strings';
 import type { AiAllowance, Asset, Design, Layout, Product } from './types';
 import type { EditorActions, EditorState } from './use-editor-state';
+import { DESIGN_28_MOCK } from './mock-design-28';
 
 const DEFAULT_PRODUCT = 'business-card';
 
@@ -30,10 +31,12 @@ export interface SaveOptions {
 function readQuery() {
     const params = new URLSearchParams(window.location.search);
     const design = Number(params.get('design'));
+    const mockId = params.get('mock');
 
     return {
         designId: Number.isInteger(design) && design > 0 ? design : null,
         productSlug: params.get('product') ?? DEFAULT_PRODUCT,
+        mockId: mockId ? Number(mockId) : null,
     };
 }
 
@@ -88,16 +91,18 @@ export function useDesignSync(
 
     useEffect(() => {
         let cancelled = false;
-        const { designId, productSlug } = readQuery();
+        const { designId, productSlug, mockId } = readQuery();
 
         void (async () => {
             try {
                 const [list, uploads, design] = await Promise.all([
                     api.products(),
                     api.assets(),
-                    designId
-                        ? api.design(designId).catch(() => null)
-                        : Promise.resolve(null),
+                    mockId === 28
+                        ? Promise.resolve(DESIGN_28_MOCK)
+                        : designId
+                            ? api.design(designId).catch(() => null)
+                            : Promise.resolve(null),
                 ]);
                 if (cancelled) {
                     return;
@@ -114,9 +119,17 @@ export function useDesignSync(
 
                     return;
                 }
-                if (designId && !design) {
+                if ((designId || mockId) && !design) {
                     toast.error(t.designNotFound);
                 }
+
+                // 🔍 DEBUG: Log the data source
+                console.log('[DATA SOURCE]', {
+                    source: mockId ? `MOCK design_${mockId}` : design ? 'API layout_json' : 'blank fallback',
+                    designId,
+                    mockId,
+                    design: design ? { id: design.id, layout_json_pages: design.layout_json?.pages?.length } : null,
+                });
 
                 actions.load(
                     product,

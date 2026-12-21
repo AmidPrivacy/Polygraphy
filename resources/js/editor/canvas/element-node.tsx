@@ -115,48 +115,45 @@ function RectContent({ el }: { el: RectElement }) {
 }
 
 function TextContent({ el }: { el: TextElement }) {
-    // Convert pt → mm → px (1 pt = 25.4/72 mm, then mmToPx)
-    const fontSizePx = mmToPx(el.font_size_pt * PT_TO_MM);
-    const letterSpacingPx = mmToPx(el.letter_spacing_mm);
-    const widthPx = mmToPx(el.width);
+    // Layer coords are in mm. Convert font_size_pt → mm (layer will scale to px via stage scale).
+    // Konva fontSize in mm context: (pt * mm/pt) = mm, then layer scale multiplies by (px/mm)
+    const fontSizeMm = el.font_size_pt * PT_TO_MM; // pt → mm
+    const letterSpacingMm = el.letter_spacing_mm; // already mm
+    const widthMm = el.width; // already mm (layer coords)
+    const heightMm = el.height; // already mm (layer coords)
 
-    // Apply textTransform if specified (render-time transformation)
+    // Apply textTransform if specified
     let displayText = el.text;
     if (el.text_transform === 'uppercase') {
-        // Use Azerbaijani locale for proper İ/i handling
         displayText = el.text.toLocaleUpperCase('az');
     } else if (el.text_transform === 'lowercase') {
         displayText = el.text.toLocaleLowerCase('az');
     }
 
-    // DEBUG: Log all conversions for text rendering analysis
-    if (el.id.includes('name') || el.id.includes('role')) {
-        const expectedPx = {
-            x_px: el.x * (96 / 25.4),
-            y_px: el.y * (96 / 25.4),
-            width_px: widthPx,
-            font_size_px: fontSizePx,
-            letter_spacing_px: letterSpacingPx,
-        };
-        console.log(`=== TEXT DEBUG: ${el.id} ===`, {
-            stored_mm: { x: el.x, y: el.y, width: el.width, font_size_pt: el.font_size_pt, letter_spacing_mm: el.letter_spacing_mm, align: el.align },
-            expected_px: expectedPx,
-            align: el.align,
+    // 🔍 DEBUG: Log text rendering in mm (layer coordinates)
+    if (el.id.includes('name') || el.id.includes('title') || el.id.includes('role')) {
+        console.log(`[TEXT] ${el.id}:`, {
+            text: displayText.substring(0, 30),
+            stored_mm: { x: el.x, y: el.y, width: widthMm, height: heightMm, font_size_pt: el.font_size_pt },
+            converted_mm: { fontSizeMm, letterSpacingMm },
+            konva_attrs: { width: widthMm, height: heightMm, fontSize: fontSizeMm, letterSpacing: letterSpacingMm, align: el.align, weight: el.font_weight },
         });
     }
 
     return (
         <Text
-            width={widthPx}
+            width={widthMm}
+            height={heightMm}
             text={displayText}
             fontFamily={el.font_family}
-            fontSize={fontSizePx}
+            fontSize={fontSizeMm}
             fontStyle={`${el.font_style === 'italic' ? 'italic ' : ''}${el.font_weight}`}
             fill={el.color}
             align={el.align}
             lineHeight={el.line_height}
-            letterSpacing={letterSpacingPx}
+            letterSpacing={letterSpacingMm}
             wrap="word"
+            verticalAlign="top"
             listening={false}
         />
     );
@@ -183,15 +180,37 @@ function ImageContent({
             return;
         }
         const img = new Image();
+        img.crossOrigin = 'anonymous';
         img.src = url;
-        img.onload = () => setLoadedImage(img);
-        img.onerror = () => setLoadedImage(null);
-    }, [image, url]);
+        img.onload = () => {
+            setLoadedImage(img);
+            console.log(`✅ Image loaded: ${el.asset_code || 'unknown'}`, {
+                width: img.naturalWidth,
+                height: img.naturalHeight,
+            });
+        };
+        img.onerror = () => {
+            console.error(`❌ Failed to load image: ${url}`);
+            setLoadedImage(null);
+        };
+    }, [image, url, el.asset_code]);
     const borderWidthPx = mmToPx(el.border_width_mm ?? 0);
     const cornerRadiusPx = mmToPx(el.corner_radius_mm ?? 0);
     const focalX = el.focal_x ?? 0.5;
     const focalY = el.focal_y ?? 0.5;
     const fit = el.fit || 'cover';
+
+    // 🔍 DEBUG: Log image rendering details
+    if (el.id.includes('img_') || el.id.includes('photo_') || el.id.includes('logo_')) {
+        console.log(`[IMAGE RENDER] ${el.id}:`, {
+            asset_code: el.asset_code,
+            url: url ? (url.length > 100 ? url.substring(0, 100) + '...' : url) : 'NO URL',
+            loadedImage: loadedImage ? { w: loadedImage.naturalWidth, h: loadedImage.naturalHeight } : 'NOT LOADED',
+            frame_mm: { x: el.x, y: el.y, width: el.width, height: el.height },
+            frame_px: { width: mmToPx(el.width), height: mmToPx(el.height) },
+            fit,
+        });
+    }
 
     if (!loadedImage) {
         return (
@@ -378,7 +397,10 @@ function DividerContent({ el }: { el: any }) {
 }
 
 function PathContent({ el }: { el: PathElement }) {
-    if (!el.data) return null;
+    if (!el.data) {
+        console.warn(`[PATH] ${el.id}: NO DATA`);
+        return null;
+    }
 
     const viewBox = el.viewBox || { width: el.width, height: el.height };
     const scaleX = el.width / viewBox.width;
@@ -388,6 +410,22 @@ function PathContent({ el }: { el: PathElement }) {
     const strokeWidthPx = mmToPx(el.stroke_width_mm ?? 0);
     const isStrokeOnly = !el.fill || el.fill === null;
     const hitStrokeWidth = isStrokeOnly ? Math.max(10, strokeWidthPx) : strokeWidthPx;
+
+    // 🔍 DEBUG: Log path rendering
+    if (el.id.includes('wave')) {
+        console.log(`[PATH] ${el.id}:`, {
+            x_mm: el.x,
+            y_mm: el.y,
+            width_mm: el.width,
+            height_mm: el.height,
+            data_len: el.data.length,
+            viewBox,
+            scale: { x: scaleX, y: scaleY },
+            fill: fillProps,
+            stroke: el.stroke,
+            strokeWidth_px: strokeWidthPx,
+        });
+    }
 
     return (
         <Path
