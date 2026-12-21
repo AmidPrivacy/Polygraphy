@@ -29,7 +29,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    'session_token', 'user_id', 'product_id', 'title', 'layout_json',
+    'session_token', 'user_id', 'product_id', 'title', 'layout_json', 'raw_ai_html',
     'ai_generations_used', 'ai_generations_limit', 'local_saves_count',
     'share_as_template', 'template_approved', 'template_approved_at', 'template_source_id',
 ])]

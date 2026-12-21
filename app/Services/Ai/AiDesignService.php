@@ -170,7 +170,20 @@ final class AiDesignService
             }
         }
 
-        $design->updateQuietly(['layout_json' => $layout]);
+        // Extract raw AI HTML if present (from HtmlLayoutService._raw_ai_html)
+        $rawAiHtml = null;
+        if (!empty($layout['pages']) && isset($layout['pages'][0]['_raw_ai_html'])) {
+            $rawAiHtml = $layout['pages'][0]['_raw_ai_html'];
+            // Remove internal field before saving
+            unset($layout['pages'][0]['_raw_ai_html']);
+        }
+
+        $updateData = ['layout_json' => $layout];
+        if ($rawAiHtml) {
+            $updateData['raw_ai_html'] = $rawAiHtml;
+        }
+
+        $design->updateQuietly($updateData);
         if (! $usedFallback) {
             // Per-design count, for history only: the limit is on the account.
             $design->increment('ai_generations_used');

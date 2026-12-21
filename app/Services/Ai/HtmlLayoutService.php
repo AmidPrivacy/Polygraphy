@@ -460,6 +460,11 @@ final class HtmlLayoutService implements LayoutGenerator
             ];
         }
 
+        // Store raw HTML in first page for access by controller (will be saved to design.raw_ai_html)
+        if (!empty($pages)) {
+            $pages[0]['_raw_ai_html'] = $rawHtml ?? $jsonStr;
+        }
+
         return new GeneratedLayout(
             $pages, null, $usage->inputTokens, $usage->outputTokens,
             $usage->cacheReadTokens, $usage->cacheWriteTokens,
