@@ -740,7 +740,7 @@
           {
             "id": "front_name",
             "type": "text",
-            "text": "{name}",
+            "text": "AMİD HAQVERDİYEV",
             "x": 4,
             "y": 18.6,
             "width": 82,
@@ -759,7 +759,7 @@
           {
             "id": "front_role",
             "type": "text",
-            "text": "{title}",
+            "text": "FULLSTACK & FRONTEND WEB DEVELOPER",
             "x": 4,
             "y": 26.6,
             "width": 82,
@@ -881,7 +881,7 @@
           {
             "id": "back_name",
             "type": "text",
-            "text": "{name}",
+            "text": "AMİD HAQVERDİYEV",
             "x": 24,
             "y": 5,
             "width": 62,
@@ -900,7 +900,7 @@
           {
             "id": "back_role",
             "type": "text",
-            "text": "{title}",
+            "text": "FULLSTACK & FRONTEND WEB DEVELOPER",
             "x": 24,
             "y": 11.8,
             "width": 62,
@@ -919,7 +919,7 @@
           {
             "id": "chip_skill_1",
             "type": "chip",
-            "text": "{skill_1}",
+            "text": "Laravel",
             "x": 24,
             "y": 16,
             "width": 10,
@@ -938,7 +938,7 @@
           {
             "id": "chip_skill_2",
             "type": "chip",
-            "text": "{skill_2}",
+            "text": "React",
             "x": 35.5,
             "y": 16,
             "width": 10,
@@ -957,7 +957,7 @@
           {
             "id": "chip_skill_3",
             "type": "chip",
-            "text": "{skill_3}",
+            "text": "TypeScript",
             "x": 47,
             "y": 16,
             "width": 11,
@@ -976,7 +976,7 @@
           {
             "id": "chip_skill_4",
             "type": "chip",
-            "text": "{skill_4}",
+            "text": "Next.js",
             "x": 59,
             "y": 16,
             "width": 10,
@@ -1021,7 +1021,7 @@
           {
             "id": "contact_phone_text",
             "type": "text",
-            "text": "{phone}",
+            "text": "+994 50 000 00 00",
             "x": 29,
             "y": 21.3,
             "width": 37,
@@ -1053,7 +1053,7 @@
           {
             "id": "contact_email_text",
             "type": "text",
-            "text": "{email}",
+            "text": "amid@example.az",
             "x": 29,
             "y": 24.8,
             "width": 37,
@@ -1085,7 +1085,7 @@
           {
             "id": "contact_website_text",
             "type": "text",
-            "text": "{website}",
+            "text": "capai.az",
             "x": 29,
             "y": 28.3,
             "width": 37,
@@ -1117,7 +1117,7 @@
           {
             "id": "contact_location_text",
             "type": "text",
-            "text": "{location}",
+            "text": "Bakı, Azərbaycan",
             "x": 29,
             "y": 31.8,
             "width": 37,

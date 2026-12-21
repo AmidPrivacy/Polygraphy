@@ -121,6 +121,16 @@ final class HtmlLayoutService implements LayoutGenerator
         - Position: bottom of back page or separated section
         - NEVER drop contact information — if user gave it, include it
 
+        CRITICAL RULES — THESE OVERRIDE THE EXAMPLE:
+        1. The example below shows the FORMAT and STRUCTURE only, NOT the design to copy.
+           Use the user's explicit instructions (colors, fonts, positions, layout style) instead.
+        2. Every item the user provides MUST appear exactly once in the output:
+           - If user lists skills: each skill → one chip element with the exact skill name
+           - If user lists contacts: each contact → one icon+text pair with the exact value
+           - If user uploads images: include them with the exact asset_code (img_1, img_2, etc.)
+        3. NEVER add extra text or elements the user didn't provide. No example data must leak into the output.
+           The example uses placeholders ({name}, {skill_1}, etc.) — replace with the user's actual data only.
+
         BACKGROUND & BORDERS:
         - Front: Use vibrant accent color (#2F5BFF, #FF6B6B, #00C9A7, etc.)
         - Back: MUST be WHITE (#FFFFFF) or VERY LIGHT color (#F5F5F5, #FAFAFA)

@@ -151,6 +151,22 @@ class DesignController extends Controller
             $asset['asset_code'] => $asset['url']
         ])->all();
 
+        // Validate content against user input
+        $contentWarnings = [];
+        if ($result->design->layout_json) {
+            $userInput = [
+                'name' => $request->safe()->only('content')['content']['name'] ?? null,
+                'title' => $request->safe()->only('content')['content']['title'] ?? null,
+                'skills' => $request->safe()->only('content')['content']['skills'] ?? [],
+                'contacts' => $request->safe()->only('content')['content']['contacts'] ?? [],
+                'asset_codes' => $assetCodes,
+            ];
+            $contentWarnings = \App\Services\Ai\ContentValidator::validate(
+                $result->design->layout_json,
+                $userInput
+            );
+        }
+
         return DesignResource::make($result->design)
             ->additional(['meta' => [
                 'used_fallback' => $result->usedFallback,
@@ -160,6 +176,7 @@ class DesignController extends Controller
                     'layout_mode' => $layoutMode,
                     'layout_generator' => $layoutMode === 'html' ? 'HtmlLayoutService' : 'ClaudeLayoutService',
                     'source' => $result->debugSource,
+                    'content_warnings' => $contentWarnings,
                 ],
             ]])
             ->response()
