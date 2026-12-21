@@ -125,10 +125,27 @@ function RectContent({ el }: { el: RectElement }) {
 function TextContent({ el }: { el: TextElement }) {
     // Layer coords are in mm. Convert font_size_pt → mm (layer will scale to px via stage scale).
     // Konva fontSize in mm context: (pt * mm/pt) = mm, then layer scale multiplies by (px/mm)
-    const fontSizeMm = el.font_size_pt * PT_TO_MM; // pt → mm
+    const minFontPt = 5;
+    let fontSizePt = el.font_size_pt;
+    let fontSizeMm = fontSizePt * PT_TO_MM; // pt → mm
     const letterSpacingMm = el.letter_spacing_mm; // already mm
     const widthMm = el.width; // already mm (layer coords)
     const heightMm = el.height; // already mm (layer coords)
+
+    // Auto-fit for single-line text: estimate text width and shrink font if needed
+    const isSingleLine = !el.text.includes('\n');
+    if (isSingleLine) {
+        // Estimate text width: char_width ≈ 0.5 * font_size
+        const charWidthMm = fontSizeMm * 0.5;
+        const estimatedWidth = el.text.length * charWidthMm + letterSpacingMm * Math.max(0, el.text.length - 1);
+
+        // If text overflows: shrink font to fit
+        if (estimatedWidth > widthMm) {
+            const scale = widthMm / estimatedWidth;
+            fontSizePt = Math.max(minFontPt, fontSizePt * scale * 0.95); // 0.95 for safety margin
+            fontSizeMm = fontSizePt * PT_TO_MM;
+        }
+    }
 
     // Apply textTransform if specified
     let displayText = el.text;
@@ -468,7 +485,32 @@ function IconPlaceholder({ el }: { el: any }) {
 }
 
 function ChipContent({ el }: { el: ChipElement }) {
-    const fontSizeMm = el.font_size_pt * PT_TO_MM;
+    const paddingX = 1.2; // mm default padding
+    const minFontPt = 5;
+    let fontSizePt = el.font_size_pt;
+    let fontSizeMm = fontSizePt * PT_TO_MM;
+    let chipWidth = el.width;
+
+    // Measure text width and auto-fit if needed (Konva will measure once rendered)
+    // This is approximate using character width estimation
+    const textCharWidth = fontSizeMm * 0.5; // rough estimate: char width ≈ 50% of font size
+    const estimatedTextWidth = el.text.length * textCharWidth;
+    const minChipWidth = estimatedTextWidth + paddingX * 2;
+
+    // If text would overflow: try to grow chip first, then shrink font
+    if (estimatedTextWidth > el.width - paddingX * 2) {
+        // Check if we can grow the chip (not past safe zone - roughly 82mm wide for 90mm canvas)
+        if (minChipWidth < 82) {
+            chipWidth = minChipWidth;
+        } else {
+            // Must shrink font
+            while (fontSizePt > minFontPt && estimatedTextWidth * (fontSizePt / el.font_size_pt) > el.width - paddingX * 2) {
+                fontSizePt -= 0.5;
+            }
+            fontSizeMm = fontSizePt * PT_TO_MM;
+        }
+    }
+
     const cornerRadiusMm = el.corner_radius_mm ?? 2;
     const borderColor = el.border_color ?? '#999999';
     const borderWidth = 1;
@@ -477,7 +519,7 @@ function ChipContent({ el }: { el: ChipElement }) {
         <Group>
             {/* Background rounded rectangle */}
             <Rect
-                width={el.width}
+                width={chipWidth}
                 height={el.height}
                 fill={el.bg_fill ?? '#F5F5F5'}
                 stroke={borderColor}
@@ -490,7 +532,7 @@ function ChipContent({ el }: { el: ChipElement }) {
             <Text
                 x={0}
                 y={0}
-                width={el.width}
+                width={chipWidth}
                 height={el.height}
                 text={el.text}
                 fontSize={fontSizeMm}
