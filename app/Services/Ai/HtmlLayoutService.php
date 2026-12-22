@@ -71,6 +71,13 @@ final class HtmlLayoutService implements LayoutGenerator
         - focal_x, focal_y (0–1, default 0.5) control cover-mode crop center; portraits use focal_y: 0.25
         - border_width_mm: 1-2, border_color: accent color (NOT white)
         - corner_radius_mm: 0-3
+        - MASKS (PREFERRED for circular/portrait frames):
+          * mask_shape: "none" | "rounded" | "circle" | "ellipse" (default "none")
+          * Use mask_shape: "circle" for round portrait frames instead of separate circle + image
+          * corner_radius_mm applies to "rounded" mask_shape only
+          * focal_x, focal_y, zoom work inside masks to position the image (zoom: 1-3, default 1)
+          * Example: portrait in circle → single image element with mask_shape: "circle", fit: "cover", focal_y: 0.25
+          * PREFER a single masked image over separate decorative circle + square image elements
 
         CIRCLE & DECORATIVE SHAPES:
         - type: "circle": decorative dots/blobs, fill (solid or gradient), shadow optional
@@ -179,6 +186,7 @@ final class HtmlLayoutService implements LayoutGenerator
         - ALL chips: must have text, bg_fill, border_color, corner_radius_mm
         - ALL icons: must have name (phone/mail/globe/map-pin), icon_color, size
         - ALL images: must have asset_code, fit (contain/cover)
+        - Masked images: use mask_shape (circle/ellipse/rounded) instead of separate decorative frame elements
         - Use this structure as your EXACT TEMPLATE for all business card designs
         PROMPT;
 
