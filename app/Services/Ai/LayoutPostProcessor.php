@@ -139,9 +139,29 @@ class LayoutPostProcessor
             return $aY <=> $bY;
         });
 
+        // Enforce uniform font size across all contact text rows (use minimum size for readability)
+        $minFontPt = PHP_INT_MAX;
+        foreach ($pairs as $pair) {
+            $text = $pair['text'];
+            if (isset($text['font_size_pt'])) {
+                $minFontPt = min($minFontPt, $text['font_size_pt']);
+            }
+        }
+        $minFontPt = ($minFontPt === PHP_INT_MAX) ? 7 : $minFontPt;
+
+        // Set all contact text to same font size
+        foreach ($pairs as $key => $pair) {
+            $text = &$pair['text'];
+            $oldFont = $text['font_size_pt'] ?? 7;
+            if (abs($oldFont - $minFontPt) > 0.01) {
+                $text['font_size_pt'] = $minFontPt;
+                $adjustments[] = "  {$text['id']}: font size {$oldFont}pt → {$minFontPt}pt (contact row consistency)";
+            }
+        }
+
         // Position rows with fixed 6.5mm height, starting at first text's Y
         $firstTextY = reset($pairs)['text']['y'] ?? 0;
-        $rowHeight = 6.5; // mm: max(icon 4.5mm, text 4mm) + 1.5mm gap + buffer
+        $rowHeight = 6.5; // mm: fixed row height for consistent spacing
         $rowIdx = 0;
 
         foreach ($pairs as $key => $pair) {
@@ -164,7 +184,7 @@ class LayoutPostProcessor
             $icon['y'] = $newIconY;
 
             if (abs($oldX - $newIconX) > 0.01 || abs($oldY - $newIconY) > 0.01) {
-                $adjustments[] = "  {$icon['id']}: ({$oldX},{$oldY}) → ({$newIconX},{$newIconY}) (contact row {$rowIdx}, text y={$rowY})";
+                $adjustments[] = "  {$icon['id']}: ({$oldX},{$oldY}) → ({$newIconX},{$newIconY}) (contact row {$rowIdx}, y={$rowY})";
             }
 
             // Keep text at row Y
