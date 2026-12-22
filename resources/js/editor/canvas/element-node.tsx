@@ -619,11 +619,12 @@ function IconContent({ el }: { el: LayoutElement }) {
     const iconColor = el.icon_color ?? '#FFFFFF';
     const radius = size / 2;
 
-    // Log icon rendering with position and z-index info
+    // Log icon rendering with detailed position and sizing
     const scale = window.__konvaScale ?? 1; // from EditorCanvas debug
     const xPx = (el.x ?? 0) * scale;
     const yPx = (el.y ?? 0) * scale;
-    console.log(`[ICON] ${el.id}: name=${el.name}, size=${size}mm, pos=(${el.x},${el.y})mm → (${xPx.toFixed(0)},${yPx.toFixed(0)})px, bg=${bgFill}, color=${iconColor}`);
+    const radiusPx = radius * scale;
+    console.log(`[ICON] ${el.id}: name=${el.name}, size=${size}mm (radius=${radius}mm), pos=(${el.x},${el.y})mm, pxPos=(${xPx.toFixed(1)},${yPx.toFixed(1)})px, radiusPx=${radiusPx.toFixed(1)}, bounds=(x:${(el.x ?? 0)}-${(el.x ?? 0) + size}, y:${(el.y ?? 0)}-${(el.y ?? 0) + size})mm, bg=${bgFill}, color=${iconColor}`);
 
     // Render circle background + icon shapes for common types
     return (
