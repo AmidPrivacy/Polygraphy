@@ -187,7 +187,20 @@ export function reducer(state: EditorState, action: EditorAction): EditorState {
 function apply(state: EditorState, action: EditorAction): EditorState {
     if (action.type === 'load') {
         const migratedLayout = migrateDesign(action.layout);
-        const layout = normalizeLayout(migratedLayout);
+        // Ensure layout has canvas field (old designs might not have it)
+        const layoutWithCanvas = !migratedLayout.canvas
+            ? {
+                  ...migratedLayout,
+                  canvas: {
+                      version: 1,
+                      width_mm: action.product.width_mm,
+                      height_mm: action.product.height_mm,
+                      bleed_mm: action.product.bleed_mm ?? 2,
+                      safe_margin_mm: action.product.safe_margin_mm ?? 4,
+                  },
+              }
+            : migratedLayout;
+        const layout = normalizeLayout(layoutWithCanvas);
         const title = action.design?.title ?? '';
 
         return {
