@@ -253,6 +253,11 @@ export default function Editor() {
                     </div>
                     )}
                     <div className="relative flex min-h-0 flex-1 gap-4 overflow-hidden">
+                        {sync.loading && (
+                            <div className="absolute inset-0 flex items-center justify-center gap-2 bg-background/60 text-sm z-50">
+                                <Spinner /> Loading design...
+                            </div>
+                        )}
                         {isClient && (
                             <Suspense fallback={null}>
                                 {/* Konva editor on the left */}
