@@ -87,8 +87,10 @@ export interface ImageElement extends BaseElement {
     type: 'img';
     asset_code: string;
     fit: 'contain' | 'cover' | 'fill';
+    mask_shape?: 'none' | 'rounded' | 'circle' | 'ellipse';
     focal_x?: number;
     focal_y?: number;
+    zoom?: number;
     corner_radius_mm?: number;
     border_width_mm?: number;
     border_color?: Hex;

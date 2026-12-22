@@ -237,7 +237,9 @@ function ImageContent({
     const cornerRadiusPx = mmToPx(el.corner_radius_mm ?? 0);
     const focalX = el.focal_x ?? 0.5;
     const focalY = el.focal_y ?? 0.5;
+    const zoom = el.zoom ?? 1;
     const fit = el.fit || 'cover';
+    const maskShape = el.mask_shape ?? 'none';
 
     // 🔍 DEBUG: Log image rendering details
     if (el.id.includes('img_') || el.id.includes('photo_') || el.id.includes('logo_')) {
@@ -282,27 +284,124 @@ function ImageContent({
     const iw = loadedImage?.naturalWidth || el.width;
     const ih = loadedImage?.naturalHeight || el.height;
 
+    // Helper to render image with optional mask
+    const renderImageInMask = (imageSrc: JSX.Element) => {
+        if (maskShape === 'none') {
+            return imageSrc;
+        }
+
+        // For masked images, wrap in a Group with clipFunc
+        const clipFunc = (ctx: CanvasRenderingContext2D) => {
+            const w = el.width;
+            const h = el.height;
+
+            if (maskShape === 'circle' || maskShape === 'ellipse') {
+                ctx.beginPath();
+                const radiusX = w / 2;
+                const radiusY = maskShape === 'circle' ? w / 2 : h / 2;
+                ctx.ellipse(w / 2, h / 2, radiusX, radiusY, 0, 0, Math.PI * 2);
+                ctx.closePath();
+            } else if (maskShape === 'rounded') {
+                const radius = cornerRadiusPx;
+                ctx.beginPath();
+                ctx.moveTo(radius, 0);
+                ctx.lineTo(w - radius, 0);
+                ctx.quadraticCurveTo(w, 0, w, radius);
+                ctx.lineTo(w, h - radius);
+                ctx.quadraticCurveTo(w, h, w - radius, h);
+                ctx.lineTo(radius, h);
+                ctx.quadraticCurveTo(0, h, 0, h - radius);
+                ctx.lineTo(0, radius);
+                ctx.quadraticCurveTo(0, 0, radius, 0);
+                ctx.closePath();
+            }
+        };
+
+        return (
+            <Group clipFunc={clipFunc}>
+                {imageSrc}
+                {borderWidthPx > 0 && renderMaskBorder()}
+            </Group>
+        );
+    };
+
+    // Helper to render border following the mask shape
+    const renderMaskBorder = () => {
+        const w = el.width;
+        const h = el.height;
+        const borderColor = el.border_color || '#FFFFFF';
+
+        if (maskShape === 'circle') {
+            return (
+                <Circle
+                    radius={w / 2}
+                    x={w / 2}
+                    y={h / 2}
+                    stroke={borderColor}
+                    strokeWidth={borderWidthPx}
+                    strokeScaleEnabled={false}
+                    listening={false}
+                    fill="transparent"
+                />
+            );
+        } else if (maskShape === 'ellipse') {
+            // Konva doesn't have Ellipse, use a Path
+            const radiusX = w / 2;
+            const radiusY = h / 2;
+            const pathData = `M${w / 2},0 Q${w},0 ${w},${h / 2} Q${w},${h} ${w / 2},${h} Q0,${h} 0,${h / 2} Q0,0 ${w / 2},0`;
+            return (
+                <Path
+                    data={pathData}
+                    stroke={borderColor}
+                    strokeWidth={borderWidthPx}
+                    strokeScaleEnabled={false}
+                    listening={false}
+                    fill="transparent"
+                />
+            );
+        } else if (maskShape === 'rounded') {
+            return (
+                <Rect
+                    width={w}
+                    height={h}
+                    stroke={borderColor}
+                    strokeWidth={borderWidthPx}
+                    strokeScaleEnabled={false}
+                    cornerRadius={cornerRadiusPx}
+                    listening={false}
+                    fill="transparent"
+                />
+            );
+        }
+    };
+
     if (fit === 'cover') {
-        const scale = Math.max(el.width / iw, el.height / ih);
+        // Apply zoom and focal point
+        const baseScale = Math.max(el.width / iw, el.height / ih);
+        const scale = baseScale / zoom;
         const cropW = el.width / scale;
         const cropH = el.height / scale;
         const cropX = Math.max(0, Math.min(iw - cropW, focalX * iw - cropW / 2));
         const cropY = Math.max(0, Math.min(ih - cropH, focalY * ih - cropH / 2));
 
-        return (
+        const image = (
+            <KonvaImage
+                image={loadedImage}
+                width={el.width}
+                height={el.height}
+                cornerRadius={maskShape === 'none' ? cornerRadiusPx : 0}
+                crop={{ x: cropX, y: cropY, width: cropW, height: cropH }}
+                listening={false}
+                shadowColor={el.shadow?.color || undefined}
+                shadowBlur={el.shadow ? mmToPx(el.shadow.blur) : 0}
+                shadowOffset={el.shadow ? { x: mmToPx(el.shadow.offsetX), y: mmToPx(el.shadow.offsetY) } : undefined}
+                shadowOpacity={el.shadow?.opacity}
+            />
+        );
+
+        return maskShape === 'none' ? (
             <>
-                <KonvaImage
-                    image={loadedImage}
-                    width={el.width}
-                    height={el.height}
-                    cornerRadius={cornerRadiusPx}
-                    crop={{ x: cropX, y: cropY, width: cropW, height: cropH }}
-                    listening={false}
-                    shadowColor={el.shadow?.color || undefined}
-                    shadowBlur={el.shadow ? mmToPx(el.shadow.blur) : 0}
-                    shadowOffset={el.shadow ? { x: mmToPx(el.shadow.offsetX), y: mmToPx(el.shadow.offsetY) } : undefined}
-                    shadowOpacity={el.shadow?.opacity}
-                />
+                {image}
                 {borderWidthPx > 0 && (
                     <Rect
                         width={el.width}
@@ -316,6 +415,8 @@ function ImageContent({
                     />
                 )}
             </>
+        ) : (
+            renderImageInMask(image)
         );
     }
 
@@ -324,21 +425,25 @@ function ImageContent({
         const w = iw * scale;
         const h = ih * scale;
 
-        return (
+        const image = (
+            <KonvaImage
+                image={loadedImage}
+                x={(el.width - w) / 2}
+                y={(el.height - h) / 2}
+                width={w}
+                height={h}
+                cornerRadius={maskShape === 'none' ? cornerRadiusPx : 0}
+                listening={false}
+                shadowColor={el.shadow?.color || undefined}
+                shadowBlur={el.shadow ? mmToPx(el.shadow.blur) : 0}
+                shadowOffset={el.shadow ? { x: mmToPx(el.shadow.offsetX), y: mmToPx(el.shadow.offsetY) } : undefined}
+                shadowOpacity={el.shadow?.opacity}
+            />
+        );
+
+        return maskShape === 'none' ? (
             <>
-                <KonvaImage
-                    image={loadedImage}
-                    x={(el.width - w) / 2}
-                    y={(el.height - h) / 2}
-                    width={w}
-                    height={h}
-                    cornerRadius={cornerRadiusPx}
-                    listening={false}
-                    shadowColor={el.shadow?.color || undefined}
-                    shadowBlur={el.shadow ? mmToPx(el.shadow.blur) : 0}
-                    shadowOffset={el.shadow ? { x: mmToPx(el.shadow.offsetX), y: mmToPx(el.shadow.offsetY) } : undefined}
-                    shadowOpacity={el.shadow?.opacity}
-                />
+                {image}
                 {borderWidthPx > 0 && (
                     <Rect
                         width={el.width}
@@ -352,23 +457,29 @@ function ImageContent({
                     />
                 )}
             </>
+        ) : (
+            renderImageInMask(image)
         );
     }
 
     // fill: stretch to frame
-    return (
+    const fillImage = (
+        <KonvaImage
+            image={loadedImage}
+            width={el.width}
+            height={el.height}
+            cornerRadius={maskShape === 'none' ? cornerRadiusPx : 0}
+            listening={false}
+            shadowColor={el.shadow?.color || undefined}
+            shadowBlur={el.shadow ? mmToPx(el.shadow.blur) : 0}
+            shadowOffset={el.shadow ? { x: mmToPx(el.shadow.offsetX), y: mmToPx(el.shadow.offsetY) } : undefined}
+            shadowOpacity={el.shadow?.opacity}
+        />
+    );
+
+    return maskShape === 'none' ? (
         <>
-            <KonvaImage
-                image={loadedImage}
-                width={el.width}
-                height={el.height}
-                cornerRadius={cornerRadiusPx}
-                listening={false}
-                shadowColor={el.shadow?.color || undefined}
-                shadowBlur={el.shadow ? mmToPx(el.shadow.blur) : 0}
-                shadowOffset={el.shadow ? { x: mmToPx(el.shadow.offsetX), y: mmToPx(el.shadow.offsetY) } : undefined}
-                shadowOpacity={el.shadow?.opacity}
-            />
+            {fillImage}
             {borderWidthPx > 0 && (
                 <Rect
                     width={el.width}
@@ -382,6 +493,8 @@ function ImageContent({
                 />
             )}
         </>
+    ) : (
+        renderImageInMask(fillImage)
     );
 }
 
