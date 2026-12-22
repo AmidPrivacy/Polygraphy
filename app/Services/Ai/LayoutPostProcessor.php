@@ -35,6 +35,16 @@ class LayoutPostProcessor
             Log::info("Page $pageIdx after positionContactRows", ['count' => count($ids), 'ids' => implode(',', $ids)]);
         }
 
+        // B.5a: Auto-mask images that overlap with frame shapes (circles/rects)
+        foreach ($layout['pages'] as &$page) {
+            $adj = self::autoMaskImages($page);
+            $adjustments = array_merge($adjustments, $adj);
+        }
+        foreach ($layout['pages'] as $pageIdx => &$page) {
+            $ids = array_map(fn($el) => $el['id'] ?? '?', $page['elements'] ?? []);
+            Log::info("Page $pageIdx after autoMaskImages", ['count' => count($ids), 'ids' => implode(',', $ids)]);
+        }
+
         // B.6: Reflow chips into single row with proper wrapping
         foreach ($layout['pages'] as &$page) {
             $adj = self::reflowChipsToRow($page, $w, $h, $safe);
@@ -174,6 +184,85 @@ class LayoutPostProcessor
             }
         }
         $page['elements'] = array_merge($others, $icons);
+
+        return $adjustments;
+    }
+
+    /**
+     * B.5a: Auto-mask images that overlap with frame shapes (circles/rects).
+     * If an image's center is within ~3mm of a circle/rect frame, apply masking:
+     * - image bounds = frame bounds inset by frame border/padding (or 1mm)
+     * - mask_shape = frame's shape
+     * - fit = "cover"
+     * Keep frame element as border/ring behind the masked image.
+     */
+    private static function autoMaskImages(array &$page): array
+    {
+        $adjustments = [];
+        $elements = &$page['elements'];
+        $threshold = 3.0; // mm: distance threshold for detecting frame-image pairs
+
+        foreach ($elements as $idx => &$img) {
+            $imgType = $img['type'] ?? '';
+            if ($imgType !== 'img' && $imgType !== 'image') continue;
+
+            $imgX = $img['x'] ?? 0;
+            $imgY = $img['y'] ?? 0;
+            $imgW = $img['width'] ?? 20;
+            $imgH = $img['height'] ?? 20;
+            $imgCenterX = $imgX + $imgW / 2;
+            $imgCenterY = $imgY + $imgH / 2;
+
+            // Find nearby frame shapes (circle or rect)
+            foreach ($elements as $frameIdx => &$frame) {
+                $frameType = $frame['type'] ?? '';
+                if (!in_array($frameType, ['circle', 'rect'])) continue;
+
+                $frameX = $frame['x'] ?? 0;
+                $frameY = $frame['y'] ?? 0;
+                $frameW = $frame['width'] ?? 20;
+                $frameH = $frame['height'] ?? 20;
+                $frameCenterX = $frameX + $frameW / 2;
+                $frameCenterY = $frameY + $frameH / 2;
+
+                // Check if centers are within threshold
+                $dist = sqrt(
+                    pow($imgCenterX - $frameCenterX, 2) +
+                    pow($imgCenterY - $frameCenterY, 2)
+                );
+
+                if ($dist < $threshold) {
+                    // Apply masking to image
+                    $borderWidth = $frame['stroke_width_mm'] ?? 1.5;
+                    $padding = max(1.0, $borderWidth);
+
+                    // Set image bounds to frame bounds inset by padding
+                    $oldX = $img['x'];
+                    $oldY = $img['y'];
+                    $oldW = $img['width'];
+                    $oldH = $img['height'];
+
+                    $img['x'] = $frameX + $padding;
+                    $img['y'] = $frameY + $padding;
+                    $img['width'] = $frameW - 2 * $padding;
+                    $img['height'] = $frameH - 2 * $padding;
+
+                    // Set mask shape based on frame type
+                    $img['mask_shape'] = ($frameType === 'circle') ? 'circle' : 'rounded';
+                    if ($frameType === 'rect') {
+                        $img['corner_radius_mm'] = $frame['radius_mm'] ?? 2;
+                    }
+
+                    // Set fit to cover
+                    $img['fit'] = 'cover';
+
+                    $adjustments[] = "  {$img['id']}: auto-masked to {$frameType} frame {$frame['id']}";
+                    $adjustments[] = "    bounds: ({$oldX},{$oldY},{$oldW}×{$oldH}) → ({$img['x']},{$img['y']},{$img['width']}×{$img['height']})";
+
+                    break; // Only apply first matching frame
+                }
+            }
+        }
 
         return $adjustments;
     }
