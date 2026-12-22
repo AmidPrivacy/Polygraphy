@@ -35,7 +35,7 @@ class ContentValidator
             $source['contacts'] = array_values($contacts);
         }
 
-        return !empty($source['skills']) || !empty($source['contacts']) ? $source : null;
+        return $source; // Always return array structure, even if skills/contacts are empty
     }
 
     /**
