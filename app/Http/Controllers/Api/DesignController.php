@@ -153,6 +153,9 @@ class DesignController extends Controller
 
         // Validate content against user input
         $contentWarnings = [];
+        $prompt = $request->string('prompt')->trim()->toString();
+        $parsedSource = null;
+
         if ($result->design->layout_json) {
             $userInput = [
                 'name' => $request->safe()->only('content')['content']['name'] ?? null,
@@ -165,6 +168,9 @@ class DesignController extends Controller
                 $result->design->layout_json,
                 $userInput
             );
+
+            // C.9: Parse skills/contacts from prompt text
+            $parsedSource = \App\Services\Ai\ContentValidator::parsePromptSource($prompt);
         }
 
         return DesignResource::make($result->design)
@@ -175,7 +181,7 @@ class DesignController extends Controller
                 'debug' => [
                     'layout_mode' => $layoutMode,
                     'layout_generator' => $layoutMode === 'html' ? 'HtmlLayoutService' : 'ClaudeLayoutService',
-                    'source' => $result->debugSource,
+                    'source' => $parsedSource ?? $result->debugSource,
                     'content_warnings' => $contentWarnings,
                 ],
             ]])

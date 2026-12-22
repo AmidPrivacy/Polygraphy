@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Log;
 class LayoutPostProcessor
 {
     /**
-     * Post-process layout: fix safe-zone violations, auto-fit chips/text.
+     * Post-process layout: fix safe-zone violations, auto-fit chips/text, position contact rows, etc.
      * Content elements are moved/scaled inside safe zone; decorative elements are left alone.
      */
     public static function process(array &$layout): array
@@ -19,7 +19,29 @@ class LayoutPostProcessor
 
         $adjustments = [];
 
-        // Fix safe-zone violations
+        // B.5: Position contact rows (icon + text pairing)
+        foreach ($layout['pages'] as &$page) {
+            $adj = self::positionContactRows($page, $w, $h, $safe);
+            $adjustments = array_merge($adjustments, $adj);
+        }
+
+        // B.6: Reflow chips into single row with proper wrapping
+        foreach ($layout['pages'] as &$page) {
+            $adj = self::reflowChipsToRow($page, $w, $h, $safe);
+            $adjustments = array_merge($adjustments, $adj);
+        }
+
+        // B.8: Fix image corner radius (use 2mm if 0)
+        foreach ($layout['pages'] as &$page) {
+            foreach ($page['elements'] as &$el) {
+                if (($el['type'] ?? '') === 'img' && ($el['radius_mm'] ?? 0) == 0) {
+                    $el['radius_mm'] = 2;
+                    $adjustments[] = "  {$el['id']} (img): radius 0 → 2mm";
+                }
+            }
+        }
+
+        // Fix safe-zone violations (after positioning fixes)
         foreach ($layout['pages'] as &$page) {
             foreach ($page['elements'] as &$el) {
                 $adj = self::fixSafeZone($el, $w, $h, $safe);
@@ -29,15 +51,205 @@ class LayoutPostProcessor
             }
         }
 
-        // Reflow chips after safe-zone fixes
-        $reflowAdj = ChipReflow::reflowChips($layout['pages']);
-        $adjustments = array_merge($adjustments, $reflowAdj);
+        // B.7: Handle overlaps - push down or shrink
+        foreach ($layout['pages'] as &$page) {
+            $adj = self::handleOverlaps($page, $w, $h, $safe);
+            $adjustments = array_merge($adjustments, $adj);
+        }
 
         if ($adjustments) {
             Log::info('Layout post-processing adjustments', ['count' => count($adjustments)]);
             foreach ($adjustments as $adj) {
                 Log::info($adj);
             }
+        }
+
+        return $adjustments;
+    }
+
+    /**
+     * B.5: Position contact row icons right before their text, vertically centered.
+     */
+    private static function positionContactRows(array &$page, float $w, float $h, float $safe): array
+    {
+        $adjustments = [];
+        $elements = &$page['elements'];
+
+        // Find icon-text pairs by naming convention (icon_X and text_X)
+        $iconMap = []; // basename -> icon element
+        $textMap = []; // basename -> text element
+
+        foreach ($elements as &$el) {
+            $id = $el['id'] ?? '';
+            if (($el['type'] ?? '') === 'icon') {
+                // Extract base name: icon_phone -> phone
+                if (preg_match('/^icon_(.+)$/', $id, $m)) {
+                    $iconMap[$m[1]] = &$el;
+                }
+            } elseif (($el['type'] ?? '') === 'text') {
+                // Extract base name: text_phone -> phone
+                if (preg_match('/^text_(.+)$/', $id, $m)) {
+                    $textMap[$m[1]] = &$el;
+                }
+            }
+        }
+
+        // Position icons before their paired texts
+        foreach ($iconMap as $key => &$icon) {
+            if (!isset($textMap[$key])) continue;
+
+            $text = &$textMap[$key];
+            $iconSize = $icon['size'] ?? 4;  // mm
+            $textX = $text['x'] ?? 0;
+            $textY = $text['y'] ?? 0;
+            $textH = $text['height'] ?? 4;
+
+            $newIconX = $textX - $iconSize - 1.5;  // icon right before text, 1.5mm gap
+            $newIconY = $textY + ($textH / 2) - ($iconSize / 2);  // vertically centered on text
+
+            $oldX = $icon['x'] ?? 0;
+            $oldY = $icon['y'] ?? 0;
+
+            $icon['x'] = $newIconX;
+            $icon['y'] = $newIconY;
+
+            if (abs($oldX - $newIconX) > 0.01 || abs($oldY - $newIconY) > 0.01) {
+                $adjustments[] = "  {$icon['id']}: ({$oldX},{$oldY}) → ({$newIconX},{$newIconY}) (contact row)";
+            }
+        }
+
+        return $adjustments;
+    }
+
+    /**
+     * B.6: Reflow chips into a single row with proper gap, wrapping at safe-zone edge.
+     */
+    private static function reflowChipsToRow(array &$page, float $w, float $h, float $safe): array
+    {
+        $adjustments = [];
+        $elements = &$page['elements'];
+
+        // Find all chips
+        $chips = [];
+        foreach ($elements as &$el) {
+            if (($el['type'] ?? '') === 'chip') {
+                $chips[] = &$el;
+            }
+        }
+
+        if (count($chips) < 2) {
+            return $adjustments;
+        }
+
+        // Sort chips by X position (left to right)
+        usort($chips, fn(&$a, &$b) => ($a['x'] ?? 0) <=> ($b['x'] ?? 0));
+
+        // Position first chip, then place others in row with gap
+        $firstChip = &$chips[0];
+        $startX = $firstChip['x'] ?? 32;
+        $startY = $firstChip['y'] ?? 6;
+        $chipGap = 1.2; // mm
+        $safeRight = $w - $safe;
+        $safeBottom = $h - $safe;
+
+        $currentX = $startX;
+        $currentY = $startY;
+        $rowMaxHeight = 0;
+
+        foreach ($chips as &$chip) {
+            $chipW = $chip['width'] ?? 12;
+            $chipH = $chip['height'] ?? 4.5;
+
+            // Check if chip overflows right edge
+            if ($currentX + $chipW > $safeRight) {
+                // Move to next row
+                $currentX = $startX;
+                $currentY += $rowMaxHeight + $chipGap;
+                $rowMaxHeight = 0;
+            }
+
+            $oldX = $chip['x'] ?? 0;
+            $oldY = $chip['y'] ?? 0;
+
+            $chip['x'] = $currentX;
+            $chip['y'] = $currentY;
+
+            if (abs($oldX - $currentX) > 0.01 || abs($oldY - $currentY) > 0.01) {
+                $adjustments[] = "  {$chip['id']}: ({$oldX},{$oldY}) → ({$currentX},{$currentY}) (chip row)";
+            }
+
+            $currentX += $chipW + $chipGap;
+            $rowMaxHeight = max($rowMaxHeight, $chipH);
+        }
+
+        return $adjustments;
+    }
+
+    /**
+     * B.7: Handle overlaps - push overlapped content down, shrink fonts if needed.
+     */
+    private static function handleOverlaps(array &$page, float $w, float $h, float $safe): array
+    {
+        $adjustments = [];
+        $elements = &$page['elements'];
+
+        $safeBottom = $h - $safe;
+        $maxIterations = 3; // Prevent infinite loops
+        $iteration = 0;
+
+        while ($iteration < $maxIterations) {
+            $iteration++;
+            $anyChanged = false;
+
+            foreach ($elements as $idx => &$el) {
+                $type = $el['type'] ?? '';
+                if (!in_array($type, ['text', 'img', 'image', 'icon', 'chip'])) continue;
+
+                $elX = $el['x'] ?? 0;
+                $elY = $el['y'] ?? 0;
+                $elW = $el['width'] ?? 10;
+                $elH = $el['height'] ?? 5;
+                $elBottom = $elY + $elH;
+
+                // Check overlap with other content elements
+                foreach ($elements as $oidx => &$other) {
+                    if ($oidx === $idx) continue;
+
+                    $oType = $other['type'] ?? '';
+                    if (!in_array($oType, ['text', 'img', 'image', 'icon', 'chip', 'divider'])) continue;
+
+                    $oX = $other['x'] ?? 0;
+                    $oY = $other['y'] ?? 0;
+                    $oW = $other['width'] ?? 10;
+                    $oH = $other['height'] ?? 5;
+                    $oBottom = $oY + $oH;
+
+                    // Check rectangle overlap
+                    $overlaps = !($elX + $elW < $oX || $elX > $oX + $oW ||
+                                   $elBottom < $oY || $elY > $oBottom);
+
+                    if ($overlaps) {
+                        // Push down
+                        $newY = $oBottom + 0.5;
+
+                        if ($newY + $elH > $safeBottom) {
+                            // Would exceed safe zone - try shrinking font instead
+                            if (in_array($type, ['text', 'chip']) && isset($el['font_size_pt'])) {
+                                $el['font_size_pt'] = max(5, ($el['font_size_pt'] ?? 7) * 0.9);
+                                $adjustments[] = "  {$el['id']}: font shrunk to {$el['font_size_pt']}pt (overlap)";
+                                $anyChanged = true;
+                            }
+                        } else {
+                            $oldY = $el['y'];
+                            $el['y'] = $newY;
+                            $adjustments[] = "  {$el['id']}: y {$oldY} → {$newY} (overlap)";
+                            $anyChanged = true;
+                        }
+                    }
+                }
+            }
+
+            if (!$anyChanged) break;
         }
 
         return $adjustments;

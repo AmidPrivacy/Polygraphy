@@ -5,6 +5,40 @@ namespace App\Services\Ai;
 class ContentValidator
 {
     /**
+     * C.9: Parse skills and contacts from user prompt text.
+     * Looks for patterns: "Bacarıqlar: skill1, skill2" and "Əlaqə: type1 | type2"
+     */
+    public static function parsePromptSource(string $prompt): array
+    {
+        $source = [
+            'skills' => [],
+            'contacts' => [],
+        ];
+
+        // Look for skills section: "Bacarıqlar: ..." or "Skills: ..."
+        if (preg_match('/(Bacarıqlar|Skills?)[\s:]+([^\n]+)/i', $prompt, $m)) {
+            $skillsText = $m[2];
+            // Split by comma or pipe, trim and filter
+            $skills = preg_split('/[,|]/', $skillsText);
+            $skills = array_map('trim', $skills);
+            $skills = array_filter($skills, fn($s) => !empty($s) && strlen($s) < 50);
+            $source['skills'] = array_values($skills);
+        }
+
+        // Look for contacts section: "Əlaqə: ..." or "Contact: ..."
+        if (preg_match('/(Əlaqə|Contact)[\s:]+([^\n]+)/i', $prompt, $m)) {
+            $contactsText = $m[2];
+            // Split by pipe or similar separators, trim and filter
+            $contacts = preg_split('/[|,;]/', $contactsText);
+            $contacts = array_map('trim', $contacts);
+            $contacts = array_filter($contacts, fn($c) => !empty($c) && strlen($c) < 100);
+            $source['contacts'] = array_values($contacts);
+        }
+
+        return !empty($source['skills']) || !empty($source['contacts']) ? $source : null;
+    }
+
+    /**
      * Validate layout content against user input.
      * Returns array of warnings for missing/extra/changed items.
      */
