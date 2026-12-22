@@ -19,16 +19,30 @@ class LayoutPostProcessor
 
         $adjustments = [];
 
+        // Log initial element count per page
+        foreach ($layout['pages'] as $pageIdx => $page) {
+            $ids = array_map(fn($el) => $el['id'] ?? '?', $page['elements'] ?? []);
+            Log::info("Page $pageIdx before post-processing", ['count' => count($ids), 'ids' => implode(',', $ids)]);
+        }
+
         // B.5: Position contact rows (icon + text pairing)
         foreach ($layout['pages'] as &$page) {
             $adj = self::positionContactRows($page, $w, $h, $safe);
             $adjustments = array_merge($adjustments, $adj);
+        }
+        foreach ($layout['pages'] as $pageIdx => $page) {
+            $ids = array_map(fn($el) => $el['id'] ?? '?', $page['elements'] ?? []);
+            Log::info("Page $pageIdx after positionContactRows", ['count' => count($ids), 'ids' => implode(',', $ids)]);
         }
 
         // B.6: Reflow chips into single row with proper wrapping
         foreach ($layout['pages'] as &$page) {
             $adj = self::reflowChipsToRow($page, $w, $h, $safe);
             $adjustments = array_merge($adjustments, $adj);
+        }
+        foreach ($layout['pages'] as $pageIdx => $page) {
+            $ids = array_map(fn($el) => $el['id'] ?? '?', $page['elements'] ?? []);
+            Log::info("Page $pageIdx after reflowChipsToRow", ['count' => count($ids), 'ids' => implode(',', $ids)]);
         }
 
         // B.8: Fix image corner radius (use 2mm if 0)
@@ -56,6 +70,10 @@ class LayoutPostProcessor
             $adj = self::handleOverlaps($page, $w, $h, $safe);
             $adjustments = array_merge($adjustments, $adj);
         }
+        foreach ($layout['pages'] as $pageIdx => $page) {
+            $ids = array_map(fn($el) => $el['id'] ?? '?', $page['elements'] ?? []);
+            Log::info("Page $pageIdx after handleOverlaps (FINAL)", ['count' => count($ids), 'ids' => implode(',', $ids)]);
+        }
 
         if ($adjustments) {
             Log::info('Layout post-processing adjustments', ['count' => count($adjustments)]);
@@ -69,7 +87,7 @@ class LayoutPostProcessor
 
     /**
      * B.5: Position contact row icons right before their text, vertically centered.
-     * Contact rows are treated as a block: equal spacing, same font size, icons above background rects.
+     * Contact rows are deterministically sorted by original Y position, with fixed 6.5mm row height.
      */
     private static function positionContactRows(array &$page, float $w, float $h, float $safe): array
     {
@@ -99,18 +117,34 @@ class LayoutPostProcessor
         // Filter to complete pairs only
         $pairs = array_filter($pairs, fn($p) => isset($p['icon'], $p['text']));
 
-        // Position icons before their paired texts
+        if (empty($pairs)) {
+            return $adjustments;
+        }
+
+        // Sort pairs by their text's original Y position (deterministic)
+        uasort($pairs, function($a, $b) {
+            $aY = $a['text']['y'] ?? 0;
+            $bY = $b['text']['y'] ?? 0;
+            return $aY <=> $bY;
+        });
+
+        // Position rows with fixed 6.5mm height, starting at first text's Y
+        $firstTextY = reset($pairs)['text']['y'] ?? 0;
+        $rowHeight = 6.5; // mm: max(icon 4.5mm, text 4mm) + 1.5mm gap + buffer
+        $rowIdx = 0;
+
         foreach ($pairs as $key => $pair) {
             $icon = &$pair['icon'];
             $text = &$pair['text'];
 
-            $iconSize = $icon['size'] ?? 4;  // mm
+            $iconSize = $icon['size'] ?? 4.5;  // mm
             $textX = $text['x'] ?? 0;
-            $textY = $text['y'] ?? 0;
             $textH = $text['height'] ?? 4;
 
+            // Position in row
+            $rowY = $firstTextY + ($rowIdx * $rowHeight);
             $newIconX = $textX - $iconSize - 1.5;  // icon right before text, 1.5mm gap
-            $newIconY = $textY + ($textH / 2) - ($iconSize / 2);  // vertically centered on text
+            $newIconY = $rowY + ($textH / 2) - ($iconSize / 2);  // vertically centered on row
 
             $oldX = $icon['x'] ?? 0;
             $oldY = $icon['y'] ?? 0;
@@ -119,11 +153,16 @@ class LayoutPostProcessor
             $icon['y'] = $newIconY;
 
             if (abs($oldX - $newIconX) > 0.01 || abs($oldY - $newIconY) > 0.01) {
-                $adjustments[] = "  {$icon['id']}: ({$oldX},{$oldY}) → ({$newIconX},{$newIconY}) (contact row)";
+                $adjustments[] = "  {$icon['id']}: ({$oldX},{$oldY}) → ({$newIconX},{$newIconY}) (contact row {$rowIdx}, text y={$rowY})";
             }
+
+            // Keep text at row Y
+            $text['y'] = $rowY;
+
+            $rowIdx++;
         }
 
-        // Ensure icons render above background (move them to end of elements array)
+        // Ensure icons render above background (move them to end of elements array for z-order)
         $icons = [];
         $others = [];
         foreach ($elements as &$el) {
