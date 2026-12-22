@@ -398,6 +398,10 @@ function ImageFields({
         }
     }
 
+    const maskShape = shared(els, 'mask_shape');
+    const zoom = shared(els, 'zoom');
+    const cornerRadius = shared(els, 'corner_radius_mm');
+
     return (
         <Section title={title}>
             <SelectField
@@ -414,6 +418,35 @@ function ImageFields({
                     { value: 'cover', label: t.fitCover },
                 ]}
                 onChange={(fit) => set({ fit })}
+            />
+            <SelectField
+                label={t.shape}
+                {...maskShape}
+                options={[
+                    { value: 'none', label: t.shapeNone },
+                    { value: 'rounded', label: t.shapeRounded },
+                    { value: 'circle', label: t.shapeCircle },
+                    { value: 'ellipse', label: t.shapeEllipse },
+                ]}
+                onChange={(mask_shape) => set({ mask_shape })}
+            />
+            {maskShape.value === 'rounded' && (
+                <NumberField
+                    label={t.radius}
+                    value={cornerRadius.value ?? 2}
+                    min={0}
+                    max={10}
+                    step={0.5}
+                    onChange={(corner_radius_mm) => set({ corner_radius_mm })}
+                />
+            )}
+            <NumberField
+                label={t.zoom}
+                value={zoom.value ?? 1}
+                min={1}
+                max={3}
+                step={0.1}
+                onChange={(zoom) => set({ zoom })}
             />
         </Section>
     );
