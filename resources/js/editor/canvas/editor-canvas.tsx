@@ -140,6 +140,9 @@ export default function EditorCanvas({
     };
     const mmLayer = { x: origin.x, y: origin.y, scaleX: scale, scaleY: scale };
 
+    // Store scale globally for icon logging (mm to px conversion)
+    (window as any).__konvaScale = scale;
+
     // 🔍 CRITICAL DEBUG: Log stage/layer configuration
     console.log('[STAGE CONFIG]', {
         containerWidth_px: width,

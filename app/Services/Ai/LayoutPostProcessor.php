@@ -30,7 +30,7 @@ class LayoutPostProcessor
             $adj = self::positionContactRows($page, $w, $h, $safe);
             $adjustments = array_merge($adjustments, $adj);
         }
-        foreach ($layout['pages'] as $pageIdx => $page) {
+        foreach ($layout['pages'] as $pageIdx => &$page) {
             $ids = array_map(fn($el) => $el['id'] ?? '?', $page['elements'] ?? []);
             Log::info("Page $pageIdx after positionContactRows", ['count' => count($ids), 'ids' => implode(',', $ids)]);
         }
@@ -40,7 +40,7 @@ class LayoutPostProcessor
             $adj = self::reflowChipsToRow($page, $w, $h, $safe);
             $adjustments = array_merge($adjustments, $adj);
         }
-        foreach ($layout['pages'] as $pageIdx => $page) {
+        foreach ($layout['pages'] as $pageIdx => &$page) {
             $ids = array_map(fn($el) => $el['id'] ?? '?', $page['elements'] ?? []);
             Log::info("Page $pageIdx after reflowChipsToRow", ['count' => count($ids), 'ids' => implode(',', $ids)]);
         }
