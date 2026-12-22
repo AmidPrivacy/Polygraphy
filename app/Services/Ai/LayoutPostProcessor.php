@@ -69,6 +69,7 @@ class LayoutPostProcessor
 
     /**
      * B.5: Position contact row icons right before their text, vertically centered.
+     * Contact rows are treated as a block: equal spacing, same font size, icons above background rects.
      */
     private static function positionContactRows(array &$page, float $w, float $h, float $safe): array
     {
@@ -76,29 +77,33 @@ class LayoutPostProcessor
         $elements = &$page['elements'];
 
         // Find icon-text pairs by naming convention (icon_X and text_X)
-        $iconMap = []; // basename -> icon element
-        $textMap = []; // basename -> text element
+        $pairs = []; // key -> ['icon' => &el, 'text' => &el]
 
         foreach ($elements as &$el) {
             $id = $el['id'] ?? '';
             if (($el['type'] ?? '') === 'icon') {
-                // Extract base name: icon_phone -> phone
                 if (preg_match('/^icon_(.+)$/', $id, $m)) {
-                    $iconMap[$m[1]] = &$el;
+                    $key = $m[1];
+                    if (!isset($pairs[$key])) $pairs[$key] = [];
+                    $pairs[$key]['icon'] = &$el;
                 }
             } elseif (($el['type'] ?? '') === 'text') {
-                // Extract base name: text_phone -> phone
                 if (preg_match('/^text_(.+)$/', $id, $m)) {
-                    $textMap[$m[1]] = &$el;
+                    $key = $m[1];
+                    if (!isset($pairs[$key])) $pairs[$key] = [];
+                    $pairs[$key]['text'] = &$el;
                 }
             }
         }
 
-        // Position icons before their paired texts
-        foreach ($iconMap as $key => &$icon) {
-            if (!isset($textMap[$key])) continue;
+        // Filter to complete pairs only
+        $pairs = array_filter($pairs, fn($p) => isset($p['icon'], $p['text']));
 
-            $text = &$textMap[$key];
+        // Position icons before their paired texts
+        foreach ($pairs as $key => $pair) {
+            $icon = &$pair['icon'];
+            $text = &$pair['text'];
+
             $iconSize = $icon['size'] ?? 4;  // mm
             $textX = $text['x'] ?? 0;
             $textY = $text['y'] ?? 0;
@@ -117,6 +122,18 @@ class LayoutPostProcessor
                 $adjustments[] = "  {$icon['id']}: ({$oldX},{$oldY}) → ({$newIconX},{$newIconY}) (contact row)";
             }
         }
+
+        // Ensure icons render above background (move them to end of elements array)
+        $icons = [];
+        $others = [];
+        foreach ($elements as &$el) {
+            if (($el['type'] ?? '') === 'icon' && isset($pairs[str_replace('icon_', '', $el['id'] ?? '')])) {
+                $icons[] = &$el;
+            } else {
+                $others[] = &$el;
+            }
+        }
+        $page['elements'] = array_merge($others, $icons);
 
         return $adjustments;
     }
@@ -187,14 +204,24 @@ class LayoutPostProcessor
 
     /**
      * B.7: Handle overlaps - push overlapped content down, shrink fonts if needed.
+     * Never shrink contact text; keep all contact rows at same font size.
      */
     private static function handleOverlaps(array &$page, float $w, float $h, float $safe): array
     {
         $adjustments = [];
         $elements = &$page['elements'];
 
+        // Identify contact text elements (do not shrink their fonts)
+        $contactIds = [];
+        foreach ($elements as &$el) {
+            $id = $el['id'] ?? '';
+            if (($el['type'] ?? '') === 'text' && preg_match('/^text_/', $id)) {
+                $contactIds[$id] = true;
+            }
+        }
+
         $safeBottom = $h - $safe;
-        $maxIterations = 3; // Prevent infinite loops
+        $maxIterations = 3;
         $iteration = 0;
 
         while ($iteration < $maxIterations) {
@@ -216,7 +243,7 @@ class LayoutPostProcessor
                     if ($oidx === $idx) continue;
 
                     $oType = $other['type'] ?? '';
-                    if (!in_array($oType, ['text', 'img', 'image', 'icon', 'chip', 'divider'])) continue;
+                    if (!in_array($oType, ['text', 'img', 'image', 'icon', 'chip'])) continue;
 
                     $oX = $other['x'] ?? 0;
                     $oY = $other['y'] ?? 0;
@@ -229,12 +256,13 @@ class LayoutPostProcessor
                                    $elBottom < $oY || $elY > $oBottom);
 
                     if ($overlaps) {
-                        // Push down
                         $newY = $oBottom + 0.5;
 
                         if ($newY + $elH > $safeBottom) {
-                            // Would exceed safe zone - try shrinking font instead
-                            if (in_array($type, ['text', 'chip']) && isset($el['font_size_pt'])) {
+                            // Would exceed safe zone - only shrink if NOT contact text
+                            if (!isset($contactIds[$el['id'] ?? '']) &&
+                                in_array($type, ['text', 'chip']) &&
+                                isset($el['font_size_pt'])) {
                                 $el['font_size_pt'] = max(5, ($el['font_size_pt'] ?? 7) * 0.9);
                                 $adjustments[] = "  {$el['id']}: font shrunk to {$el['font_size_pt']}pt (overlap)";
                                 $anyChanged = true;
