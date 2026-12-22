@@ -70,6 +70,11 @@ export default function EditorCanvas({
     onChange,
     onEditText,
 }: Props) {
+    // Guard: layout and page must exist
+    if (!layout || !layout.canvas || !page) {
+        return <div className="flex items-center justify-center w-full h-full text-gray-400">Loading...</div>;
+    }
+
     const containerRef = useRef<HTMLDivElement>(null);
     const stageRef = useRef<Konva.Stage>(null);
     const transformerRef = useRef<Konva.Transformer>(null);
