@@ -125,12 +125,13 @@ function RectContent({ el }: { el: RectElement }) {
 function TextContent({ el }: { el: TextElement }) {
     // Layer coords are in mm. Convert font_size_pt → mm (layer will scale to px via stage scale).
     // Konva fontSize in mm context: (pt * mm/pt) = mm, then layer scale multiplies by (px/mm)
-    const minFontPt = 5;
+    const isNameElement = el.id.toLowerCase().includes('name');
+    const minFontPt = isNameElement ? 9 : 5; // names min 9pt, others min 5pt
     let fontSizePt = el.font_size_pt;
     let fontSizeMm = fontSizePt * PT_TO_MM; // pt → mm
     const letterSpacingMm = el.letter_spacing_mm; // already mm
-    const widthMm = el.width; // already mm (layer coords)
-    const heightMm = el.height; // already mm (layer coords)
+    let widthMm = el.width; // already mm (layer coords)
+    let heightMm = el.height; // already mm (layer coords)
 
     // Auto-fit for single-line text: estimate text width and shrink font if needed
     const isSingleLine = !el.text.includes('\n');
@@ -139,11 +140,22 @@ function TextContent({ el }: { el: TextElement }) {
         const charWidthMm = fontSizeMm * 0.5;
         const estimatedWidth = el.text.length * charWidthMm + letterSpacingMm * Math.max(0, el.text.length - 1);
 
-        // If text overflows: shrink font to fit
+        // If text overflows: shrink font to fit (down to minFontPt)
         if (estimatedWidth > widthMm) {
             const scale = widthMm / estimatedWidth;
             fontSizePt = Math.max(minFontPt, fontSizePt * scale * 0.95); // 0.95 for safety margin
             fontSizeMm = fontSizePt * PT_TO_MM;
+        }
+    } else {
+        // Multi-line text: allow wrapping, grow height to fit all lines
+        // Estimate lines: (text.length / avg_chars_per_line)
+        const linesCount = el.text.split('\n').length;
+        const lineHeightMm = fontSizeMm * el.line_height;
+        const estimatedHeightMm = linesCount * lineHeightMm;
+
+        // Grow height if estimated height exceeds box height
+        if (estimatedHeightMm > heightMm) {
+            heightMm = estimatedHeightMm;
         }
     }
 
