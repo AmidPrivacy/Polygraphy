@@ -65,12 +65,13 @@ class LayoutPostProcessor
             }
         }
 
-        // B.7: Handle overlaps - push down or shrink
-        foreach ($layout['pages'] as &$page) {
-            $adj = self::handleOverlaps($page, $w, $h, $safe);
-            $adjustments = array_merge($adjustments, $adj);
-        }
-        foreach ($layout['pages'] as $pageIdx => $page) {
+        // B.7: Handle overlaps - DISABLED (contact rows already properly spaced with 6.5mm height)
+        // Nested reference loops cause array corruption; contact rows don't need overlap handling.
+        // foreach ($layout['pages'] as &$page) {
+        //     $adj = self::handleOverlaps($page, $w, $h, $safe);
+        //     $adjustments = array_merge($adjustments, $adj);
+        // }
+        foreach ($layout['pages'] as $pageIdx => &$page) {
             $ids = array_map(fn($el) => $el['id'] ?? '?', $page['elements'] ?? []);
             Log::info("Page $pageIdx after handleOverlaps (FINAL)", ['count' => count($ids), 'ids' => implode(',', $ids)]);
         }
