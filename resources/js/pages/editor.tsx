@@ -62,6 +62,15 @@ export default function Editor() {
     const textInputRef = useRef<HTMLTextAreaElement>(null);
     const { layout, product, design } = state;
 
+    // 🔍 DEBUG: Verify state
+    console.log('[EDITOR STATE]', {
+        hasLayout: !!layout,
+        hasCanvas: !!layout?.canvas,
+        hasPage: !!page,
+        pageElements: page?.elements?.length,
+        layoutPages: layout?.pages?.length,
+    });
+
     useShortcuts({ selection, actions, onSave: () => void sync.save() });
     useClipboard({
         selection,
