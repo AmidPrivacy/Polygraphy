@@ -97,7 +97,7 @@ export default function Editor() {
 
     const issues = useMemo(() => {
         const map = new Map<string, ZoneIssue>();
-        if (layout && page) {
+        if (layout && layout.canvas && page) {
             for (const el of page.elements) {
                 const issue = zoneIssue(el, layout.canvas);
                 if (issue) {
@@ -112,11 +112,11 @@ export default function Editor() {
     // The server refuses layouts with elements outside the bleed box (any page).
     const hasBleedErrors = useMemo(
         () =>
-            layout?.pages.some((p) =>
+            (layout?.canvas && layout?.pages.some((p) =>
                 p.elements.some(
                     (el) => zoneIssue(el, layout.canvas) === "outside_bleed",
                 ),
-            ) ?? false,
+            )) ?? false,
         [layout],
     );
 
