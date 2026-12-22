@@ -204,13 +204,14 @@ export default function Editor() {
                         key={design?.id ?? `new-${product.id}`}
                         design={design}
                         allowance={sync.allowance}
-                        pageCount={layout.pages.length}
+                        pageCount={layout?.pages.length ?? 2}
                         dirty={state.dirty}
                         generating={sync.generating}
                         onGenerate={(prompt, sides) =>
                             void sync.generate(prompt, sides)
                         }
                     />
+                    {layout && (
                     <InsertPanel
                         assets={sync.assets}
                         canAdd={canAdd}
@@ -228,6 +229,7 @@ export default function Editor() {
                         onUpload={sync.upload}
                         onDelete={sync.deleteAsset}
                     />
+                    )}
                     <IssuesPanel
                         elements={page.elements}
                         issues={issues}
@@ -236,6 +238,7 @@ export default function Editor() {
                 </aside>
 
                 <main className="relative flex min-w-0 flex-1 flex-col bg-muted">
+                    {layout && (
                     <div className="flex items-center justify-between gap-4 px-4 py-2">
                         <div className="flex items-center gap-4">
                             <PageTabs
@@ -248,6 +251,7 @@ export default function Editor() {
                         </div>
                         <GuideLegend />
                     </div>
+                    )}
                     <div className="relative flex min-h-0 flex-1 gap-4 overflow-hidden">
                         {isClient && (
                             <Suspense fallback={null}>
@@ -298,6 +302,7 @@ export default function Editor() {
                 </main>
 
                 <aside className="w-72 shrink-0 overflow-y-auto border-l border-border">
+                    {layout && (
                     <PropertiesPanel
                         page={page}
                         selection={selection}
@@ -306,6 +311,7 @@ export default function Editor() {
                         actions={actions}
                         textInputRef={textInputRef}
                     />
+                    )}
                 </aside>
             </div>
 
