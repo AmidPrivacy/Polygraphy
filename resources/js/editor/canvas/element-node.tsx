@@ -485,7 +485,9 @@ function PathContent({ el }: { el: PathElement }) {
     );
 }
 
-function IconContent({ el }: { el: any }) {
+function IconContent({ el }: { el: LayoutElement }) {
+    if (el.type !== 'icon') return null;
+
     // Render icon as: circle background + simplified icon shapes
     const size = el.size ?? 10; // mm diameter
     const bgFill = el.bg_fill ?? '#0F1B3D';
@@ -507,7 +509,7 @@ function IconContent({ el }: { el: any }) {
                 listening={false}
             />
             {/* Icon shapes - simplified geometry for each icon type */}
-            {el.name === 'phone' && (
+            {el.type === 'icon' && el.name === 'phone' && (
                 <Rect
                     x={radius * 0.5}
                     y={radius * 0.3}
@@ -520,7 +522,7 @@ function IconContent({ el }: { el: any }) {
                     listening={false}
                 />
             )}
-            {el.name === 'mail' && (
+            {el.type === 'icon' && el.name === 'mail' && (
                 <>
                     <Rect
                         x={radius * 0.3}
@@ -541,7 +543,7 @@ function IconContent({ el }: { el: any }) {
                     />
                 </>
             )}
-            {el.name === 'globe' && (
+            {el.type === 'icon' && el.name === 'globe' && (
                 <>
                     <Circle
                         x={radius}
@@ -561,7 +563,7 @@ function IconContent({ el }: { el: any }) {
                     />
                 </>
             )}
-            {el.name === 'map-pin' && (
+            {el.type === 'icon' && el.name === 'map-pin' && (
                 <>
                     <Circle
                         x={radius}
