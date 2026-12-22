@@ -7,7 +7,6 @@ import { t } from './strings';
 import type { AiAllowance, Asset, Design, Layout, Product } from './types';
 import type { EditorActions, EditorState } from './use-editor-state';
 import { DESIGN_28_MOCK } from './mock-design-28';
-import { DESIGN_29_MOCK } from './mock-design-29';
 
 const DEFAULT_PRODUCT = 'business-card';
 
@@ -101,11 +100,9 @@ export function useDesignSync(
                     api.assets(),
                     mockId === 28
                         ? Promise.resolve(DESIGN_28_MOCK)
-                        : mockId === 29
-                            ? Promise.resolve(DESIGN_29_MOCK)
-                            : designId
-                                ? api.design(designId).catch(() => null)
-                                : Promise.resolve(null),
+                        : designId
+                            ? api.design(designId).catch(() => null)
+                            : Promise.resolve(null),
                 ]);
                 if (cancelled) {
                     return;
