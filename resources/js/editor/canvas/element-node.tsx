@@ -81,7 +81,7 @@ export function ElementNode({
             {el.type === 'circle' && <CircleContent el={el} />}
             {el.type === 'divider' && <DividerContent el={el} />}
             {el.type === 'img' && <ImageContent el={el} image={image} url={url} />}
-            {el.type === 'icon' && <IconPlaceholder el={el} />}
+            {el.type === 'icon' && <IconContent el={el} />}
             {el.type === 'chip' && <ChipContent el={el as ChipElement} />}
             {outlined && (
                 <Rect
@@ -195,30 +195,44 @@ function ImageContent({
 }) {
     // Load image from URL if not preloaded
     const [loadedImage, setLoadedImage] = React.useState<HTMLImageElement | null>(image);
+
     React.useEffect(() => {
+        console.log(`[IMAGE LOAD] ${el.id} (${el.asset_code}): url=${url ? url.substring(0, 80) + '...' : 'NO_URL'}, preloaded=${image ? 'YES' : 'NO'}`);
+
         if (image) {
             setLoadedImage(image);
+            console.log(`[IMAGE LOAD] ${el.id}: Using preloaded image`);
             return;
         }
+
         if (!url) {
+            console.warn(`[IMAGE LOAD] ${el.id}: No URL provided, cannot load`);
             setLoadedImage(null);
             return;
         }
+
         const img = new Image();
         img.crossOrigin = 'anonymous';
-        img.src = url;
         img.onload = () => {
             setLoadedImage(img);
-            console.log(`✅ Image loaded: ${el.asset_code || 'unknown'}`, {
-                width: img.naturalWidth,
-                height: img.naturalHeight,
+            console.log(`✅ Image loaded: ${el.asset_code}`, {
+                url: url.substring(0, 100),
+                naturalWidth: img.naturalWidth,
+                naturalHeight: img.naturalHeight,
+                displaySize: { width: el.width, height: el.height },
             });
         };
-        img.onerror = () => {
-            console.error(`❌ Failed to load image: ${url}`);
+        img.onerror = (event) => {
+            console.error(`❌ Failed to load image: ${el.asset_code}`, {
+                url: url.substring(0, 100),
+                errorEvent: event,
+            });
             setLoadedImage(null);
         };
-    }, [image, url, el.asset_code]);
+
+        // Set src AFTER handlers so they're guaranteed to catch the event
+        img.src = url;
+    }, [image, url, el.asset_code, el.id, el.width, el.height]);
     const borderWidthPx = mmToPx(el.border_width_mm ?? 0);
     const cornerRadiusPx = mmToPx(el.corner_radius_mm ?? 0);
     const focalX = el.focal_x ?? 0.5;
@@ -433,11 +447,11 @@ function PathContent({ el }: { el: PathElement }) {
 
     const fillProps = toKonvaFill(el.fill, viewBox.width, viewBox.height);
     const strokeWidthPx = mmToPx(el.stroke_width_mm ?? 0);
-    const isStrokeOnly = !el.fill || el.fill === null;
+    const isStrokeOnly = el.fill === null;
     const hitStrokeWidth = isStrokeOnly ? Math.max(10, strokeWidthPx) : strokeWidthPx;
 
     // 🔍 DEBUG: Log path rendering
-    if (el.id.includes('wave')) {
+    if (el.id.includes('wave') || el.id.includes('corner_line')) {
         console.log(`[PATH] ${el.id}:`, {
             x_mm: el.x,
             y_mm: el.y,
@@ -449,6 +463,7 @@ function PathContent({ el }: { el: PathElement }) {
             fill: fillProps,
             stroke: el.stroke,
             strokeWidth_px: strokeWidthPx,
+            isStrokeOnly,
         });
     }
 
@@ -457,6 +472,7 @@ function PathContent({ el }: { el: PathElement }) {
             data={el.data}
             scaleX={scaleX}
             scaleY={scaleY}
+            fillEnabled={el.fill !== null}
             {...fillProps}
             stroke={el.stroke || undefined}
             strokeWidth={strokeWidthPx}
@@ -469,18 +485,103 @@ function PathContent({ el }: { el: PathElement }) {
     );
 }
 
-function IconPlaceholder({ el }: { el: any }) {
-    // Placeholder for icon element - renders light box until full renderer implemented
+function IconContent({ el }: { el: any }) {
+    // Render icon as: circle background + simplified icon shapes
+    const size = el.size ?? 10; // mm diameter
+    const bgFill = el.bg_fill ?? '#0F1B3D';
+    const iconColor = el.icon_color ?? '#FFFFFF';
+    const radius = size / 2;
+
+    // Log icon rendering
+    console.log(`[ICON] ${el.id}: name=${el.name}, size=${size}mm, bg=${bgFill}, icon_color=${iconColor}`);
+
+    // Render circle background + icon shapes for common types
     return (
-        <Rect
-            width={el.width}
-            height={el.height}
-            fill="#E8EAF6"
-            stroke="#C5CFEB"
-            strokeWidth={1}
-            strokeScaleEnabled={false}
-            listening={false}
-        />
+        <Group>
+            {/* Background circle */}
+            <Circle
+                x={radius}
+                y={radius}
+                radius={radius}
+                fill={bgFill}
+                listening={false}
+            />
+            {/* Icon shapes - simplified geometry for each icon type */}
+            {el.name === 'phone' && (
+                <Rect
+                    x={radius * 0.5}
+                    y={radius * 0.3}
+                    width={radius}
+                    height={radius * 1.4}
+                    stroke={iconColor}
+                    strokeWidth={0.5}
+                    fill="none"
+                    cornerRadius={0.3}
+                    listening={false}
+                />
+            )}
+            {el.name === 'mail' && (
+                <>
+                    <Rect
+                        x={radius * 0.3}
+                        y={radius * 0.5}
+                        width={radius * 1.4}
+                        height={radius * 1}
+                        stroke={iconColor}
+                        strokeWidth={0.5}
+                        fill="none"
+                        listening={false}
+                    />
+                    <Path
+                        data={`M${radius * 0.3} ${radius * 0.5} L${radius} ${radius * 1.3} L${radius * 1.7} ${radius * 0.5}`}
+                        stroke={iconColor}
+                        strokeWidth={0.5}
+                        fill="none"
+                        listening={false}
+                    />
+                </>
+            )}
+            {el.name === 'globe' && (
+                <>
+                    <Circle
+                        x={radius}
+                        y={radius}
+                        radius={radius * 0.7}
+                        stroke={iconColor}
+                        strokeWidth={0.5}
+                        fill="none"
+                        listening={false}
+                    />
+                    <Path
+                        data={`M${radius * 0.3} ${radius} L${radius * 1.7} ${radius}`}
+                        stroke={iconColor}
+                        strokeWidth={0.5}
+                        fill="none"
+                        listening={false}
+                    />
+                </>
+            )}
+            {el.name === 'map-pin' && (
+                <>
+                    <Circle
+                        x={radius}
+                        y={radius * 0.7}
+                        radius={radius * 0.5}
+                        stroke={iconColor}
+                        strokeWidth={0.5}
+                        fill="none"
+                        listening={false}
+                    />
+                    <Path
+                        data={`M${radius} ${radius * 1.2} L${radius} ${radius * 1.8}`}
+                        stroke={iconColor}
+                        strokeWidth={0.5}
+                        fill="none"
+                        listening={false}
+                    />
+                </>
+            )}
+        </Group>
     );
 }
 

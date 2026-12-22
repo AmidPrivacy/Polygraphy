@@ -10,6 +10,7 @@ export const pxToMm = (px: number): number => (px * 25.4) / 96;
 /**
  * Convert our Fill type to Konva fillLinearGradient / fillRadialGradient props.
  * Returns an object with the appropriate Konva gradient properties, or null for a solid color.
+ * Explicitly null fills get no fill object returned (fillEnabled will be false in the renderer).
  */
 export function toKonvaFill(
     fill: Fill | null | undefined,
@@ -27,7 +28,13 @@ export function toKonvaFill(
     fillRadialGradientEndRadius?: number;
     fillRadialGradientColorStops?: number[];
 } {
-    if (!fill) {
+    // Explicit null = NO fill (stroke only). Return empty object.
+    if (fill === null) {
+        return {};
+    }
+
+    // Undefined = missing, use fallback
+    if (fill === undefined) {
         console.warn('Missing fill, using neutral default #C5CFEB');
         return { fill: '#C5CFEB' };
     }
