@@ -717,13 +717,15 @@ function IconContent({ el }: { el: LayoutElement }) {
 }
 
 function ChipContent({ el }: { el: ChipElement }) {
-    const paddingX = 1.2; // mm default padding
+    const paddingX = el.padding_x_mm ?? 1.2; // mm padding X
+    const paddingY = el.padding_y_mm ?? 0.6; // mm padding Y
     const minFontPt = 5;
     const [fontSizePt, setFontSizePt] = React.useState(el.font_size_pt);
     const [chipWidth, setChipWidth] = React.useState(el.width);
+    const [chipHeight, setChipHeight] = React.useState(el.height);
     const fontSizeMm = fontSizePt * PT_TO_MM;
 
-    // Measure real text width using Konva after fonts load
+    // Measure real text width and height using Konva after fonts load
     React.useEffect(() => {
         const measureAndFit = async () => {
             // Wait for fonts to load
@@ -746,19 +748,25 @@ function ChipContent({ el }: { el: ChipElement }) {
                     letterSpacing: 0,
                 });
                 const textWidth = tempText.width();
+                const textHeight = tempText.height();
+                const requiredWidth = textWidth + paddingX * 2;
+                const requiredHeight = textHeight + paddingY * 2;
 
-                // Auto-fit if text overflows
-                if (textWidth > el.width - paddingX * 2) {
-                    const minChipWidth = textWidth + paddingX * 2;
-
+                // Auto-fit width if text overflows
+                if (requiredWidth > el.width) {
                     // Try to grow chip (max ~82mm safe zone)
-                    if (minChipWidth < 82) {
-                        setChipWidth(minChipWidth);
+                    if (requiredWidth < 82) {
+                        setChipWidth(requiredWidth);
                     } else {
                         // Must shrink font
                         const newFontPt = Math.max(minFontPt, el.font_size_pt * ((el.width - paddingX * 2) / textWidth));
                         setFontSizePt(newFontPt);
                     }
+                }
+
+                // Auto-fit height if text overflows (accounting for padding)
+                if (requiredHeight > el.height) {
+                    setChipHeight(Math.max(el.height, requiredHeight));
                 }
             } catch (e) {
                 console.debug('Could not measure text with Konva:', e);
@@ -766,7 +774,7 @@ function ChipContent({ el }: { el: ChipElement }) {
         };
 
         measureAndFit();
-    }, [el.text, fontSizeMm, el.font_family, el.font_weight, el.width]);
+    }, [el.text, fontSizeMm, el.font_family, el.font_weight, el.width, el.height, paddingX, paddingY]);
 
     const cornerRadiusMm = el.corner_radius_mm ?? 2;
     const borderColor = el.border_color ?? '#999999';
@@ -777,7 +785,7 @@ function ChipContent({ el }: { el: ChipElement }) {
             {/* Background rounded rectangle */}
             <Rect
                 width={chipWidth}
-                height={el.height}
+                height={chipHeight}
                 fill={el.bg_fill ?? '#F5F5F5'}
                 stroke={borderColor}
                 strokeWidth={borderWidth}
@@ -785,12 +793,12 @@ function ChipContent({ el }: { el: ChipElement }) {
                 strokeScaleEnabled={false}
                 listening={false}
             />
-            {/* Chip text centered */}
+            {/* Chip text centered with proper padding */}
             <Text
-                x={0}
-                y={0}
-                width={chipWidth}
-                height={el.height}
+                x={paddingX}
+                y={paddingY}
+                width={chipWidth - paddingX * 2}
+                height={chipHeight - paddingY * 2}
                 text={el.text}
                 fontSize={fontSizeMm}
                 fontFamily={el.font_family ?? 'Inter'}
