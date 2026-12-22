@@ -220,7 +220,7 @@ class LayoutPostProcessor
     {
         $adjustments = [];
         $elements = &$page['elements'];
-        $threshold = 3.0; // mm: distance threshold for detecting frame-image pairs
+        $threshold = 5.0; // mm: increased threshold for better frame-image detection
 
         foreach ($elements as $idx => &$img) {
             $imgType = $img['type'] ?? '';
@@ -276,8 +276,8 @@ class LayoutPostProcessor
                     // Set fit to cover
                     $img['fit'] = 'cover';
 
-                    $adjustments[] = "  {$img['id']}: auto-masked to {$frameType} frame {$frame['id']}";
-                    $adjustments[] = "    bounds: ({$oldX},{$oldY},{$oldW}×{$oldH}) → ({$img['x']},{$img['y']},{$img['width']}×{$img['height']})";
+                    $adjustments[] = "  ✓ {$img['id']}: auto-masked to {$frameType} frame {$frame['id']} (distance={$dist}mm)";
+                    $adjustments[] = "    bounds: ({$oldX},{$oldY},{$oldW}×{$oldH}) → ({$img['x']},{$img['y']},{$img['width']}×{$img['height']})mm, mask_shape={$img['mask_shape']}, fit=cover";
 
                     break; // Only apply first matching frame
                 }
