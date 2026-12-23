@@ -59,6 +59,8 @@ final class AiDesignService
         // Pass attempt number so Claude can vary the layout per regeneration
         $attemptNumber = $user->ai_generations_used + 1;
         $brief['attempt_number'] = $attemptNumber;
+        // ✅ Pass AI model selection (defaults to 'opus')
+        $brief['model'] = $brief['model'] ?? 'opus';
 
         $started = hrtime(true);
         $result = $this->generator->generate(

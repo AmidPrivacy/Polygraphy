@@ -28,6 +28,7 @@ class GenerateDesignRequest extends FormRequest
             'content.contacts' => ['nullable', 'array', 'max:8'],
             'content.contacts.*' => ['nullable', 'string', 'max:160'],
             'sides' => ['nullable', 'in:single,double'],
+            'model' => ['nullable', 'in:haiku,sonnet,opus'], // ✅ AI model selection
             'asset_codes' => ['nullable', 'array', 'max:10'],
             'asset_codes.*' => ['string', 'max:32', 'distinct'],
         ];

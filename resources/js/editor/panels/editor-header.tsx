@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import AppLogoMark from "@/components/app-logo-mark";
+import { ModelSelector } from "@/components/model-selector";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -154,6 +155,8 @@ export function EditorHeader(props: Props) {
                 >
                     <Redo2 />
                 </Button>
+                <div className="h-6 w-px bg-border" aria-hidden />
+                <ModelSelector />
             </div>
 
             <span

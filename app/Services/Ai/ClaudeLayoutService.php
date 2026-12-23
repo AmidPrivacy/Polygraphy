@@ -142,8 +142,18 @@ final class ClaudeLayoutService implements LayoutGenerator
             $outputConfig['effort'] = $effort;
         }
 
+        // ✅ Map selected model (haiku/sonnet/opus) to full Claude model ID
+        $modelMap = [
+            'haiku' => 'claude-haiku-5-5',
+            'sonnet' => 'claude-sonnet-5-6',
+            'opus' => 'claude-opus-5-6',
+        ];
+        $selectedModel = $brief['model'] ?? 'opus';
+        $claudeModel = $modelMap[$selectedModel]; // Always use user's selection, never .env fallback
+
         \Illuminate\Support\Facades\Log::info('ClaudeLayoutService: generating layout', [
-            'model' => config('services.anthropic.layout_model'),
+            'model' => $claudeModel,
+            'selected_model' => $selectedModel,
             'page_count' => $pageCount,
             'asset_count' => count($assets),
             'attempt_number' => $brief['attempt_number'] ?? 1,
@@ -151,7 +161,7 @@ final class ClaudeLayoutService implements LayoutGenerator
 
         try {
             $message = $this->client($apiKey)->beta->messages->create(
-                model: config('services.anthropic.layout_model'),
+                model: $claudeModel,
                 maxTokens: config('services.anthropic.max_tokens'),
                 system: [[
                     'type' => 'text',

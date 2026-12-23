@@ -259,7 +259,7 @@ export function useDesignSync(
     );
 
     const generate = useCallback(
-        async (prompt: string, sides: 'single' | 'double') => {
+        async (prompt: string, sides: 'single' | 'double', model?: 'haiku' | 'sonnet' | 'opus') => {
             const { design, dirty, product, layout } = latest.current;
 
             if (allowance === null) {
@@ -283,6 +283,7 @@ export function useDesignSync(
                         prompt,
                         design_id: saved.id,
                         asset_codes: assets.map((a) => a.asset_code),
+                        ...(model ? { model } : {}),
                     };
                 } else {
                     input = {
@@ -290,6 +291,7 @@ export function useDesignSync(
                         product_id: product!.id,
                         sides,
                         asset_codes: assets.map((a) => a.asset_code),
+                        ...(model ? { model } : {}),
                     };
                 }
 

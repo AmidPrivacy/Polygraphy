@@ -2,6 +2,7 @@ import { Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { useModelSelector } from '@/hooks/use-model-selector';
 import { t } from '../strings';
 import type { AiAllowance, Design } from '../types';
 import { PENDING_PROMPT_KEY } from '../use-design-sync';
@@ -15,7 +16,7 @@ interface Props {
     pageCount: number;
     dirty: boolean;
     generating: boolean;
-    onGenerate: (prompt: string, sides: 'single' | 'double') => void;
+    onGenerate: (prompt: string, sides: 'single' | 'double', model?: 'haiku' | 'sonnet' | 'opus') => void;
 }
 
 export function AiPanel({
@@ -26,6 +27,7 @@ export function AiPanel({
     generating,
     onGenerate,
 }: Props) {
+    const { model } = useModelSelector();
     const [prompt, setPrompt] = useState(() => {
         if (typeof window === 'undefined' || allowance === null) {
             return '';
@@ -51,7 +53,7 @@ export function AiPanel({
                 onSubmit={(e) => {
                     e.preventDefault();
                     if (valid && !blocked && !generating) {
-                        onGenerate(prompt.trim(), sides);
+                        onGenerate(prompt.trim(), sides, model);
                     }
                 }}
             >

@@ -95,6 +95,21 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.87 0 0);
+
+    /* Model theme variables (defaults to Opus) */
+    --theme-primary: hsl(262, 80%, 50%);
+    --theme-secondary: hsl(262, 80%, 30%);
+    --theme-accent: hsl(45, 93.4%, 47.5%);
+    --theme-background: hsl(0, 0%, 98%);
+    --theme-muted: hsl(220, 13%, 91%);
+    --theme-font-size: 1.125rem;
+    --theme-font-weight: 600;
+    --theme-letter-spacing: 0.01em;
+    --theme-spacing-compact: 1rem;
+    --theme-spacing-normal: 1.5rem;
+    --theme-spacing-spacious: 2.5rem;
+    --theme-border-radius: 0.75rem;
+    --theme-shadow: 0 20px 25px rgba(0, 0, 0, 0.15);
 }
 
 .dark {

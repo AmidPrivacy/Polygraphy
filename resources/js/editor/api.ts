@@ -132,7 +132,11 @@ export const api = {
         ).data,
 
     generateAi: async (
-        input: { prompt: string; asset_codes?: string[] } & (
+        input: {
+            prompt: string;
+            asset_codes?: string[];
+            model?: 'haiku' | 'sonnet' | 'opus';
+        } & (
             | { design_id: number }
             | { product_id: number; sides: 'single' | 'double' }
         ),

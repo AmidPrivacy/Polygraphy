@@ -141,6 +141,7 @@ class DesignController extends Controller
                 'language' => $request->input('language'),
                 'content' => $request->safe()->only('content')['content'] ?? [],
                 'assets' => $assets, // ✅ Pass full asset data
+                'model' => $request->input('model', 'opus'), // ✅ AI model selection (haiku, sonnet, opus)
             ],
         );
 
