@@ -180,7 +180,6 @@ function TextContent({ el }: { el: TextElement }) {
     return (
         <Text
             width={widthMm}
-            height={heightMm}
             text={displayText}
             fontFamily={el.font_family}
             fontSize={fontSizeMm}
