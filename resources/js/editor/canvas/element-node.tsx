@@ -4,6 +4,7 @@ import { Circle, Group, Image as KonvaImage, Path, Rect, Text } from 'react-konv
 import { PT_TO_MM } from '../geometry';
 import { mmToPx, toKonvaFill, toKonvaStroke } from '../konva-helpers';
 import * as FaSolidIcons from '@fortawesome/free-solid-svg-icons';
+import * as FaBrandIcons from '@fortawesome/free-brands-svg-icons';
 import type {
     ChipElement,
     ImgElement,
@@ -690,12 +691,14 @@ function IconContent({ el }: { el: LayoutElement }) {
 
     // Get Font Awesome SVG path with multiple matching strategies
     let svgPath: string | null = null;
-    const icons = FaSolidIcons as any;
     const iconNameLower = el.name.toLowerCase();
 
+    // Combine both solid and brand icons
+    const allIcons = { ...FaSolidIcons, ...FaBrandIcons } as any;
+
     // Try 1: Match by iconName property (case-insensitive)
-    for (const key of Object.keys(icons)) {
-        const icon = icons[key];
+    for (const key of Object.keys(allIcons)) {
+        const icon = allIcons[key];
         if (icon?.iconName && Array.isArray(icon.icon) && icon.icon[4]) {
             if (icon.iconName.toLowerCase() === iconNameLower) {
                 svgPath = icon.icon[4];
@@ -707,8 +710,8 @@ function IconContent({ el }: { el: LayoutElement }) {
 
     // Try 2: Match by key name (faPhone → phone)
     if (!svgPath) {
-        for (const key of Object.keys(icons)) {
-            const icon = icons[key];
+        for (const key of Object.keys(allIcons)) {
+            const icon = allIcons[key];
             if (Array.isArray(icon.icon) && icon.icon[4]) {
                 const keyName = key.replace('fa', '').toLowerCase();
                 if (keyName === iconNameLower) {

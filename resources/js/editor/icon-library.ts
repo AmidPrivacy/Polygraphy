@@ -1,11 +1,13 @@
 import * as FaSolidIcons from '@fortawesome/free-solid-svg-icons';
+import * as FaBrandIcons from '@fortawesome/free-brands-svg-icons';
 
-// Get all Font Awesome solid icons
+// Get all Font Awesome icons (solid + brand)
 export function getFontAwesomeIcons(): string[] {
-    return Object.keys(FaSolidIcons)
-        .filter(key => key.startsWith('fa') && typeof (FaSolidIcons as any)[key] === 'object')
+    const allIcons = { ...FaSolidIcons, ...FaBrandIcons };
+    return Object.keys(allIcons)
+        .filter(key => key.startsWith('fa') && typeof (allIcons as any)[key] === 'object')
         .map(key => {
-            const icon = (FaSolidIcons as any)[key];
+            const icon = (allIcons as any)[key];
             // Extract the icon name from the key
             return icon.iconName || key.replace('fa', '').toLowerCase();
         })
