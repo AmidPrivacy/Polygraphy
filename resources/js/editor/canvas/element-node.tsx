@@ -7,6 +7,7 @@ import type {
     ChipElement,
     ImgElement,
     LayoutElement,
+    Page,
     PathElement,
     RectElement,
     TextElement,
@@ -16,6 +17,7 @@ import type { SnapHandlers } from './use-snapping';
 
 interface Props {
     el: LayoutElement;
+    page: Page;
     image: HTMLImageElement | null;
     url?: string;
     /** `additive`: Shift, Ctrl or Cmd was held. */
@@ -38,6 +40,7 @@ const isAdditive = (e: MouseEvent | TouchEvent) =>
  */
 export function ElementNode({
     el,
+    page,
     image,
     url,
     onPress,
@@ -75,14 +78,14 @@ export function ElementNode({
         >
             {/* Whole box is clickable, even where the content is transparent. */}
             <Rect width={el.width} height={el.height} fill="rgba(0,0,0,0)" />
-            {el.type === 'rect' && <RectContent el={el} />}
+            {el.type === 'rect' && <RectContent el={el} page={page} onPress={press} onEditText={onEditText} />}
             {el.type === 'text' && <TextContent el={el} />}
-            {el.type === 'path' && <PathContent el={el} />}
-            {el.type === 'circle' && <CircleContent el={el} />}
-            {el.type === 'divider' && <DividerContent el={el} />}
+            {el.type === 'path' && <PathContent el={el} page={page} onPress={press} onEditText={onEditText} />}
+            {el.type === 'circle' && <CircleContent el={el} page={page} onPress={press} onEditText={onEditText} />}
+            {el.type === 'divider' && <DividerContent el={el} page={page} onPress={press} onEditText={onEditText} />}
             {el.type === 'img' && <ImageContent el={el} image={image} url={url} />}
             {el.type === 'icon' && <IconContent el={el} />}
-            {el.type === 'chip' && <ChipContent el={el as ChipElement} />}
+            {el.type === 'chip' && <ChipContent el={el as ChipElement} page={page} onPress={press} onEditText={onEditText} />}
             {outlined && (
                 <Rect
                     width={el.width}
@@ -97,7 +100,38 @@ export function ElementNode({
     );
 }
 
-function RectContent({ el }: { el: RectElement }) {
+// Helper: Find and edit text inside a shape
+function findAndEditTextInShape(
+    el: LayoutElement,
+    page: Page,
+    onPress: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void,
+    onEditText: (id: string) => void,
+    isAdditive: boolean = false,
+) {
+    const tolerance = 2;
+    const textInside = page.elements.find(e =>
+        e.type === 'text' &&
+        e.x >= el.x - tolerance &&
+        e.y >= el.y - tolerance &&
+        e.x + e.width <= el.x + el.width + tolerance &&
+        e.y + e.height <= el.y + el.height + tolerance
+    );
+    if (textInside) {
+        onEditText(textInside.id);
+    }
+}
+
+function RectContent({
+    el,
+    page,
+    onPress,
+    onEditText,
+}: {
+    el: RectElement;
+    page: Page;
+    onPress: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
+    onEditText: (id: string) => void;
+}) {
     const hasStroke = el.stroke !== null && el.stroke_width_mm > 0;
     const fillProps = toKonvaFill(el.fill, el.width, el.height);
 
@@ -116,7 +150,8 @@ function RectContent({ el }: { el: RectElement }) {
             strokeWidth={el.stroke_width_mm}
             strokeEnabled={hasStroke}
             cornerRadius={Math.min(el.radius_mm, el.width / 2, el.height / 2)}
-            listening={false}
+            listening={true}
+            onClick={() => findAndEditTextInShape(el, page, onPress, onEditText)}
             {...fillProps}
         />
     );
@@ -509,7 +544,17 @@ function ImageContent({
     );
 }
 
-function CircleContent({ el }: { el: any }) {
+function CircleContent({
+    el,
+    page,
+    onPress,
+    onEditText,
+}: {
+    el: any;
+    page: Page;
+    onPress: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
+    onEditText: (id: string) => void;
+}) {
     const hasStroke = el.stroke !== null && (el.stroke_width_mm ?? 0) > 0;
     const strokeWidthPx = mmToPx(el.stroke_width_mm ?? 0);
     const radius = (el.width ?? 20) / 2;
@@ -531,13 +576,24 @@ function CircleContent({ el }: { el: any }) {
                 shadowBlur={el.shadow ? mmToPx(el.shadow.blur) : 0}
                 shadowOffset={el.shadow ? { x: mmToPx(el.shadow.offsetX), y: mmToPx(el.shadow.offsetY) } : undefined}
                 shadowOpacity={el.shadow?.opacity}
-                listening={false}
+                listening={true}
+                onClick={() => findAndEditTextInShape(el, page, onPress, onEditText)}
             />
         </>
     );
 }
 
-function DividerContent({ el }: { el: any }) {
+function DividerContent({
+    el,
+    page,
+    onPress,
+    onEditText,
+}: {
+    el: any;
+    page: Page;
+    onPress: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
+    onEditText: (id: string) => void;
+}) {
     const hasStroke = el.stroke !== null && (el.stroke_width_mm ?? 0) > 0;
     const strokeWidthPx = mmToPx(el.stroke_width_mm ?? 0);
     const fillProps = toKonvaFill(el.fill, el.width, el.height);
@@ -554,12 +610,23 @@ function DividerContent({ el }: { el: any }) {
             shadowBlur={el.shadow ? mmToPx(el.shadow.blur) : 0}
             shadowOffset={el.shadow ? { x: mmToPx(el.shadow.offsetX), y: mmToPx(el.shadow.offsetY) } : undefined}
             shadowOpacity={el.shadow?.opacity}
-            listening={false}
+            listening={true}
+            onClick={() => findAndEditTextInShape(el, page, onPress, onEditText)}
         />
     );
 }
 
-function PathContent({ el }: { el: PathElement }) {
+function PathContent({
+    el,
+    page,
+    onPress,
+    onEditText,
+}: {
+    el: PathElement;
+    page: Page;
+    onPress: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
+    onEditText: (id: string) => void;
+}) {
     if (!el.data) {
         console.warn(`[PATH] ${el.id}: NO DATA`);
         return null;
@@ -605,6 +672,7 @@ function PathContent({ el }: { el: PathElement }) {
             lineCap={el.line_cap || 'butt'}
             lineJoin={el.line_join || 'miter'}
             listening={true}
+            onClick={() => findAndEditTextInShape(el, page, onPress, onEditText)}
         />
     );
 }
@@ -715,7 +783,17 @@ function IconContent({ el }: { el: LayoutElement }) {
     );
 }
 
-function ChipContent({ el }: { el: ChipElement }) {
+function ChipContent({
+    el,
+    page,
+    onPress,
+    onEditText,
+}: {
+    el: ChipElement;
+    page: Page;
+    onPress: (e: KonvaEventObject<MouseEvent | TouchEvent>) => void;
+    onEditText: (id: string) => void;
+}) {
     const paddingX = el.padding_x_mm ?? 1.2; // mm padding X
     const paddingY = el.padding_y_mm ?? 0.6; // mm padding Y
     const minFontPt = 5;
@@ -790,7 +868,8 @@ function ChipContent({ el }: { el: ChipElement }) {
                 strokeWidth={borderWidth}
                 cornerRadius={cornerRadiusMm}
                 strokeScaleEnabled={false}
-                listening={false}
+                listening={true}
+                onClick={() => findAndEditTextInShape(el, page, onPress, onEditText)}
             />
             {/* Chip text centered with proper padding */}
             <Text
