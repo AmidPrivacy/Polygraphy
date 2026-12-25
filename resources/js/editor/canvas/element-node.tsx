@@ -688,20 +688,40 @@ function IconContent({ el }: { el: LayoutElement }) {
     const iconColor = el.icon_color ?? '#FFFFFF';
     const boxRadius = boxSize / 2;
 
-    // Get Font Awesome SVG path
+    // Get Font Awesome SVG path with multiple matching strategies
     let svgPath: string | null = null;
     const icons = FaSolidIcons as any;
+    const iconNameLower = el.name.toLowerCase();
 
+    // Try 1: Match by iconName property (case-insensitive)
     for (const key of Object.keys(icons)) {
         const icon = icons[key];
-        if (icon?.iconName === el.name && Array.isArray(icon.icon) && icon.icon[4]) {
-            svgPath = icon.icon[4]; // SVG path at index 4
-            console.log(`[ICON FOUND] ${el.name}: Got SVG, length=${svgPath.length}`);
-            break;
+        if (icon?.iconName && Array.isArray(icon.icon) && icon.icon[4]) {
+            if (icon.iconName.toLowerCase() === iconNameLower) {
+                svgPath = icon.icon[4];
+                console.log(`[ICON FOUND by iconName] ${el.name}`);
+                break;
+            }
         }
     }
+
+    // Try 2: Match by key name (faPhone → phone)
     if (!svgPath) {
-        console.log(`[ICON NOT FOUND] ${el.name}: iconName match failed`);
+        for (const key of Object.keys(icons)) {
+            const icon = icons[key];
+            if (Array.isArray(icon.icon) && icon.icon[4]) {
+                const keyName = key.replace('fa', '').toLowerCase();
+                if (keyName === iconNameLower) {
+                    svgPath = icon.icon[4];
+                    console.log(`[ICON FOUND by key] ${el.name}`);
+                    break;
+                }
+            }
+        }
+    }
+
+    if (!svgPath) {
+        console.log(`[ICON NOT FOUND] ${el.name}: No matching Font Awesome icon`);
     }
 
     // Font Awesome viewBox is typically 0 0 width height where width varies
