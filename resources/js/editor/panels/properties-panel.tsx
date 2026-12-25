@@ -16,6 +16,7 @@ import { FONT_WEIGHTS, FONTS, MIN_FONT_SIZE_PT } from '../types';
 import type {
     Asset,
     Canvas,
+    ChipElement,
     ElementPatch,
     ImgElement,
     LayoutElement,
@@ -75,6 +76,7 @@ export function PropertiesPanel({
 
     const single = selection.length === 1 ? selection[0] : null;
     const texts = selection.filter((e): e is TextElement => e.type === 'text');
+    const chips = selection.filter((e): e is ChipElement => e.type === 'chip');
     const rects = selection.filter((e): e is RectElement => e.type === 'rect');
     const images = selection.filter((e): e is ImgElement => e.type === 'img');
     // «Mətn (2)» when only some of the selection is text.
@@ -92,6 +94,14 @@ export function PropertiesPanel({
                     set={setter(texts, actions)}
                     title={title(t.text, texts.length)}
                     textInputRef={single ? textInputRef : null}
+                />
+            )}
+            {chips.length > 0 && (
+                <TextFields
+                    els={chips as unknown as TextElement[]}
+                    set={setter(chips as unknown as TextElement[], actions)}
+                    title={title(t.text, chips.length)}
+                    textInputRef={single && single.type === 'chip' ? textInputRef : null}
                 />
             )}
             {rects.length > 0 && (
