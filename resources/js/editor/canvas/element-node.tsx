@@ -869,7 +869,10 @@ function ChipContent({
                 cornerRadius={cornerRadiusMm}
                 strokeScaleEnabled={false}
                 listening={true}
-                onClick={() => findAndEditTextInShape(el, page, onPress, onEditText)}
+                onClick={() => {
+                    // For chip, edit the chip's own text directly
+                    onEditText(el.id);
+                }}
             />
             {/* Chip text centered with proper padding */}
             <Text
