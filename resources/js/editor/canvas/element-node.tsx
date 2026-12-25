@@ -714,23 +714,15 @@ function IconContent({ el }: { el: LayoutElement }) {
 
     console.log(`[ICON] ${el.id}: name=${el.name}, box=${boxSize}mm, glyph=${glyphSize}mm, hasSvg=${!!svgPath}`);
 
-    // Render circle background + Font Awesome icon
+    // Render Font Awesome icon only (no background)
     return (
         <Group>
-            {/* Background circle */}
-            <Circle
-                x={boxRadius}
-                y={boxRadius}
-                radius={boxRadius}
-                fill={bgFill}
-                listening={false}
-            />
             {/* Font Awesome SVG icon if available */}
             {svgPath && (
                 <Path
                     data={svgPath}
-                    x={boxRadius * 0.1}
-                    y={boxRadius * 0.1}
+                    x={boxRadius * 0.5}
+                    y={boxRadius * 0.5}
                     scaleX={glyphSize / 512}
                     scaleY={glyphSize / 512}
                     fill={iconColor}
