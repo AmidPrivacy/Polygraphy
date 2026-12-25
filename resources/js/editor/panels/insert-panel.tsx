@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { t } from '../strings';
 import type { Asset } from '../types';
 import { Section } from './fields';
+import { getFontAwesomeIcons, COMMON_ICONS } from '../icon-library';
 
 interface Props {
     assets: Asset[];
@@ -28,10 +29,16 @@ export function InsertPanel({
     onUpload,
     onDelete,
 }: Props) {
-    const ICON_NAMES = ['phone', 'mail', 'globe', 'map-pin', 'clock', 'whatsapp', 'instagram', 'linkedin'];
     const fileRef = useRef<HTMLInputElement>(null);
     const [uploading, setUploading] = useState(false);
     const [deleting, setDeleting] = useState<string | null>(null);
+    const [iconSearch, setIconSearch] = useState('');
+    const [showAllIcons, setShowAllIcons] = useState(false);
+
+    const allIcons = getFontAwesomeIcons();
+    const filteredIcons = iconSearch.trim()
+        ? allIcons.filter(name => name.toLowerCase().includes(iconSearch.toLowerCase())).slice(0, 50)
+        : COMMON_ICONS;
 
     const upload = async (file: File) => {
         setUploading(true);
@@ -77,21 +84,42 @@ export function InsertPanel({
             </Section>
 
             <Section title="Icons">
-                <div className="grid grid-cols-4 gap-2">
-                    {ICON_NAMES.map((name) => (
-                        <Button
-                            key={name}
-                            variant="outline"
-                            size="sm"
-                            disabled={!canAdd}
-                            onClick={() => onAddIcon(name)}
-                            title={name}
-                            className="text-xs"
-                        >
-                            {name.charAt(0).toUpperCase()}{name.slice(1).replace('-', '')}
-                        </Button>
-                    ))}
+                <input
+                    type="text"
+                    placeholder="Ara... (search icons)"
+                    value={iconSearch}
+                    onChange={(e) => setIconSearch(e.target.value)}
+                    className="mb-2 w-full rounded-md border border-input bg-transparent px-2 py-1.5 text-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    disabled={!canAdd}
+                />
+                <div className="max-h-40 overflow-y-auto">
+                    <div className="grid grid-cols-4 gap-2">
+                        {filteredIcons.map((name) => (
+                            <Button
+                                key={name}
+                                variant="outline"
+                                size="sm"
+                                disabled={!canAdd}
+                                onClick={() => onAddIcon(name)}
+                                title={name}
+                                className="truncate text-xs"
+                            >
+                                {name.length > 8 ? name.slice(0, 7) + '…' : name}
+                            </Button>
+                        ))}
+                    </div>
                 </div>
+                {!iconSearch && (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setIconSearch('')}
+                        className="mt-2 w-full text-xs"
+                        disabled={!canAdd}
+                    >
+                        Bütün iconlar ({allIcons.length})
+                    </Button>
+                )}
                 <input
                     ref={fileRef}
                     type="file"

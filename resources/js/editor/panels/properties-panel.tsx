@@ -26,6 +26,7 @@ import type {
     TextElement,
 } from '../types';
 import type { EditorActions } from '../use-editor-state';
+import { getFontAwesomeIcons } from '../icon-library';
 import {
     ChoiceButtons,
     ColorField,
@@ -551,18 +552,8 @@ function IconFields({
     set: Setter<IconElement>;
     title: string;
 }) {
-    const ICON_NAMES = [
-        'phone',
-        'mail',
-        'globe',
-        'map-pin',
-        'clock',
-        'whatsapp',
-        'instagram',
-        'linkedin',
-    ];
-
-    const nameOptions = ICON_NAMES.map((name) => ({
+    const allIcons = getFontAwesomeIcons();
+    const nameOptions = allIcons.map((name) => ({
         value: name,
         label: name.charAt(0).toUpperCase() + name.slice(1).replace('-', ' '),
     }));
