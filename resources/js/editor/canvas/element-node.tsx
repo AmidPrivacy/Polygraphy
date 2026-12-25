@@ -687,7 +687,32 @@ function IconContent({ el }: { el: LayoutElement }) {
     const iconColor = el.icon_color ?? '#FFFFFF';
     const boxRadius = boxSize / 2;
 
-    console.log(`[ICON] ${el.id}: name=${el.name}, box=${boxSize}mm, glyph=${glyphSize}mm, bg=${bgFill}, color=${iconColor}`);
+    // Get Font Awesome SVG path
+    let svgPath: string | null = null;
+    try {
+        const FaSolidIcons = require('@fortawesome/free-solid-svg-icons');
+        const icons = FaSolidIcons as any;
+
+        for (const key of Object.keys(icons)) {
+            const icon = icons[key];
+            if (icon?.iconName === el.name && Array.isArray(icon.icon)) {
+                svgPath = icon.icon[4]; // SVG path at index 4
+                break;
+            }
+        }
+    } catch (e) {
+        // Icon library not available
+    }
+
+    // Font Awesome viewBox is typically 0 0 width height where width varies
+    // Most icons are 320-640 width, 512 height for the standard ones
+    // Let's scale to fit in our glyph box (3mm)
+    const getPathScale = () => {
+        // Default Font Awesome proportions
+        return glyphSize / 512 * 320; // Approximate scaling
+    };
+
+    console.log(`[ICON] ${el.id}: name=${el.name}, box=${boxSize}mm, glyph=${glyphSize}mm, hasSvg=${!!svgPath}`);
 
     // Render circle background + Font Awesome icon
     return (
@@ -700,15 +725,29 @@ function IconContent({ el }: { el: LayoutElement }) {
                 fill={bgFill}
                 listening={false}
             />
-            {/* Simple placeholder for now - will show icon name */}
-            <Text
-                x={boxRadius * 0.2}
-                y={boxRadius * 0.6}
-                text={el.name.charAt(0).toUpperCase()}
-                fontSize={glyphSize * 0.8}
-                fill={iconColor}
-                listening={false}
-            />
+            {/* Font Awesome SVG icon if available */}
+            {svgPath && (
+                <Path
+                    data={svgPath}
+                    x={boxRadius * 0.1}
+                    y={boxRadius * 0.1}
+                    scaleX={glyphSize / 512}
+                    scaleY={glyphSize / 512}
+                    fill={iconColor}
+                    listening={false}
+                />
+            )}
+            {/* Fallback: First letter if no SVG */}
+            {!svgPath && (
+                <Text
+                    x={boxRadius * 0.2}
+                    y={boxRadius * 0.5}
+                    text={el.name.charAt(0).toUpperCase()}
+                    fontSize={glyphSize * 0.8}
+                    fill={iconColor}
+                    listening={false}
+                />
+            )}
         </Group>
     );
 }
