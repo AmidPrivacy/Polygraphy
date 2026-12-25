@@ -3,6 +3,7 @@ import type { KonvaEventObject } from 'konva/lib/Node';
 import { Circle, Group, Image as KonvaImage, Path, Rect, Text } from 'react-konva';
 import { PT_TO_MM } from '../geometry';
 import { mmToPx, toKonvaFill, toKonvaStroke } from '../konva-helpers';
+import * as FaSolidIcons from '@fortawesome/free-solid-svg-icons';
 import type {
     ChipElement,
     ImgElement,
@@ -689,19 +690,18 @@ function IconContent({ el }: { el: LayoutElement }) {
 
     // Get Font Awesome SVG path
     let svgPath: string | null = null;
-    try {
-        const FaSolidIcons = require('@fortawesome/free-solid-svg-icons');
-        const icons = FaSolidIcons as any;
+    const icons = FaSolidIcons as any;
 
-        for (const key of Object.keys(icons)) {
-            const icon = icons[key];
-            if (icon?.iconName === el.name && Array.isArray(icon.icon)) {
-                svgPath = icon.icon[4]; // SVG path at index 4
-                break;
-            }
+    for (const key of Object.keys(icons)) {
+        const icon = icons[key];
+        if (icon?.iconName === el.name && Array.isArray(icon.icon) && icon.icon[4]) {
+            svgPath = icon.icon[4]; // SVG path at index 4
+            console.log(`[ICON FOUND] ${el.name}: Got SVG, length=${svgPath.length}`);
+            break;
         }
-    } catch (e) {
-        // Icon library not available
+    }
+    if (!svgPath) {
+        console.log(`[ICON NOT FOUND] ${el.name}: iconName match failed`);
     }
 
     // Font Awesome viewBox is typically 0 0 width height where width varies
