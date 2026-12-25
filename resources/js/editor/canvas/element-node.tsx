@@ -680,105 +680,35 @@ function PathContent({
 function IconContent({ el }: { el: LayoutElement }) {
     if (el.type !== 'icon') return null;
 
-    // Render icon as: circle background + simplified icon shapes
-    const size = el.size ?? 10; // mm diameter
+    // Per LAYOUT_JSON rules: icon element box is 5×5mm, glyph size is 3mm
+    const boxSize = el.width ?? 5; // element box (5×5mm)
+    const glyphSize = el.size ?? 3; // glyph size (3mm)
     const bgFill = el.bg_fill ?? '#0F1B3D';
     const iconColor = el.icon_color ?? '#FFFFFF';
-    const radius = size / 2;
+    const boxRadius = boxSize / 2;
 
-    // Log icon rendering with detailed position and sizing
-    const scale = window.__konvaScale ?? 1; // from EditorCanvas debug
-    const xPx = (el.x ?? 0) * scale;
-    const yPx = (el.y ?? 0) * scale;
-    const radiusPx = radius * scale;
-    console.log(`[ICON] ${el.id}: name=${el.name}, size=${size}mm (radius=${radius}mm), pos=(${el.x},${el.y})mm, pxPos=(${xPx.toFixed(1)},${yPx.toFixed(1)})px, radiusPx=${radiusPx.toFixed(1)}, bounds=(x:${(el.x ?? 0)}-${(el.x ?? 0) + size}, y:${(el.y ?? 0)}-${(el.y ?? 0) + size})mm, bg=${bgFill}, color=${iconColor}`);
+    console.log(`[ICON] ${el.id}: name=${el.name}, box=${boxSize}mm, glyph=${glyphSize}mm, bg=${bgFill}, color=${iconColor}`);
 
-    // Render circle background + icon shapes for common types
+    // Render circle background + Font Awesome icon
     return (
         <Group>
             {/* Background circle */}
             <Circle
-                x={radius}
-                y={radius}
-                radius={radius}
+                x={boxRadius}
+                y={boxRadius}
+                radius={boxRadius}
                 fill={bgFill}
                 listening={false}
             />
-            {/* Icon shapes - simplified geometry for each icon type */}
-            {el.type === 'icon' && el.name === 'phone' && (
-                <Rect
-                    x={radius * 0.5}
-                    y={radius * 0.3}
-                    width={radius}
-                    height={radius * 1.4}
-                    stroke={iconColor}
-                    strokeWidth={0.5}
-                    fill="none"
-                    cornerRadius={0.3}
-                    listening={false}
-                />
-            )}
-            {el.type === 'icon' && el.name === 'mail' && (
-                <>
-                    <Rect
-                        x={radius * 0.3}
-                        y={radius * 0.5}
-                        width={radius * 1.4}
-                        height={radius * 1}
-                        stroke={iconColor}
-                        strokeWidth={0.5}
-                        fill="none"
-                        listening={false}
-                    />
-                    <Path
-                        data={`M${radius * 0.3} ${radius * 0.5} L${radius} ${radius * 1.3} L${radius * 1.7} ${radius * 0.5}`}
-                        stroke={iconColor}
-                        strokeWidth={0.5}
-                        fill="none"
-                        listening={false}
-                    />
-                </>
-            )}
-            {el.type === 'icon' && el.name === 'globe' && (
-                <>
-                    <Circle
-                        x={radius}
-                        y={radius}
-                        radius={radius * 0.7}
-                        stroke={iconColor}
-                        strokeWidth={0.5}
-                        fill="none"
-                        listening={false}
-                    />
-                    <Path
-                        data={`M${radius * 0.3} ${radius} L${radius * 1.7} ${radius}`}
-                        stroke={iconColor}
-                        strokeWidth={0.5}
-                        fill="none"
-                        listening={false}
-                    />
-                </>
-            )}
-            {el.type === 'icon' && el.name === 'map-pin' && (
-                <>
-                    <Circle
-                        x={radius}
-                        y={radius * 0.7}
-                        radius={radius * 0.5}
-                        stroke={iconColor}
-                        strokeWidth={0.5}
-                        fill="none"
-                        listening={false}
-                    />
-                    <Path
-                        data={`M${radius} ${radius * 1.2} L${radius} ${radius * 1.8}`}
-                        stroke={iconColor}
-                        strokeWidth={0.5}
-                        fill="none"
-                        listening={false}
-                    />
-                </>
-            )}
+            {/* Simple placeholder for now - will show icon name */}
+            <Text
+                x={boxRadius * 0.2}
+                y={boxRadius * 0.6}
+                text={el.name.charAt(0).toUpperCase()}
+                fontSize={glyphSize * 0.8}
+                fill={iconColor}
+                listening={false}
+            />
         </Group>
     );
 }
