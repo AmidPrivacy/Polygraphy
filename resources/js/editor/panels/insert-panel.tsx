@@ -12,6 +12,7 @@ interface Props {
     canAdd: boolean;
     onAddText: () => void;
     onAddRect: () => void;
+    onAddIcon: (name: string) => void;
     onAddImage: (asset: Asset) => void;
     onUpload: (file: File) => Promise<Asset | null>;
     onDelete: (assetCode: string) => Promise<void>;
@@ -22,10 +23,12 @@ export function InsertPanel({
     canAdd,
     onAddText,
     onAddRect,
+    onAddIcon,
     onAddImage,
     onUpload,
     onDelete,
 }: Props) {
+    const ICON_NAMES = ['phone', 'mail', 'globe', 'map-pin', 'clock', 'whatsapp', 'instagram', 'linkedin'];
     const fileRef = useRef<HTMLInputElement>(null);
     const [uploading, setUploading] = useState(false);
     const [deleting, setDeleting] = useState<string | null>(null);
@@ -71,6 +74,24 @@ export function InsertPanel({
                 {!canAdd && (
                     <p className="text-xs text-destructive">{t.pageFull}</p>
                 )}
+            </Section>
+
+            <Section title="Icons">
+                <div className="grid grid-cols-4 gap-2">
+                    {ICON_NAMES.map((name) => (
+                        <Button
+                            key={name}
+                            variant="outline"
+                            size="sm"
+                            disabled={!canAdd}
+                            onClick={() => onAddIcon(name)}
+                            title={name}
+                            className="text-xs"
+                        >
+                            {name.charAt(0).toUpperCase()}{name.slice(1).replace('-', '')}
+                        </Button>
+                    ))}
+                </div>
                 <input
                     ref={fileRef}
                     type="file"

@@ -347,6 +347,7 @@ export default function EditorCanvas({
                                                 : el.id
                                         }
                                         el={el}
+                                        page={page}
                                         url={imageUrl}
                                         onPress={onPress}
                                         onClick={onClick}
@@ -428,10 +429,12 @@ export default function EditorCanvas({
 
 function ElementWithImage({
     el,
+    page,
     url,
     ...props
 }: {
     el: LayoutElement;
+    page: Page;
     url: string | undefined;
     onPress: (id: string, additive: boolean) => void;
     onClick: (id: string, additive: boolean) => void;
@@ -442,7 +445,7 @@ function ElementWithImage({
 }) {
     const image = useHtmlImage(url);
 
-    return <ElementNode el={el} image={image} {...props} />;
+    return <ElementNode el={el} page={page} image={image} {...props} />;
 }
 
 function getPlaceholderImageUrl(assetCode: string | undefined): string | undefined {

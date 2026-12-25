@@ -9,7 +9,7 @@ import {
     useSyncExternalStore,
 } from "react";
 import { Spinner } from "@/components/ui/spinner";
-import { newImage, newRect, newText, nextId } from "@/editor/elements";
+import { newIcon, newImage, newRect, newText, nextId } from "@/editor/elements";
 import { zoneIssue } from "@/editor/geometry";
 import type { ZoneIssue } from "@/editor/geometry";
 import { AiPanel } from "@/editor/panels/ai-panel";
@@ -232,6 +232,11 @@ export default function Editor() {
                         onAddRect={() =>
                             actions.add((l) =>
                                 newRect(l.canvas, nextId(l, "rect")),
+                            )
+                        }
+                        onAddIcon={(name) =>
+                            actions.add((l) =>
+                                newIcon(l.canvas, nextId(l, "icon"), name),
                             )
                         }
                         onAddImage={addImage}

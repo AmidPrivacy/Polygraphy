@@ -18,6 +18,7 @@ import type {
     Canvas,
     ChipElement,
     ElementPatch,
+    IconElement,
     ImgElement,
     LayoutElement,
     Page,
@@ -77,6 +78,7 @@ export function PropertiesPanel({
     const single = selection.length === 1 ? selection[0] : null;
     const texts = selection.filter((e): e is TextElement => e.type === 'text');
     const chips = selection.filter((e): e is ChipElement => e.type === 'chip');
+    const icons = selection.filter((e): e is IconElement => e.type === 'icon');
     const rects = selection.filter((e): e is RectElement => e.type === 'rect');
     const images = selection.filter((e): e is ImgElement => e.type === 'img');
     // «Mətn (2)» when only some of the selection is text.
@@ -102,6 +104,13 @@ export function PropertiesPanel({
                     set={setter(chips as unknown as TextElement[], actions)}
                     title={title(t.text, chips.length)}
                     textInputRef={single && single.type === 'chip' ? textInputRef : null}
+                />
+            )}
+            {icons.length > 0 && (
+                <IconFields
+                    els={icons}
+                    set={setter(icons as unknown as IconElement[], actions)}
+                    title={title('Icon', icons.length)}
                 />
             )}
             {rects.length > 0 && (
@@ -529,6 +538,61 @@ function LayerActions({
                     <Trash2 />
                 </Button>
             </div>
+        </Section>
+    );
+}
+
+function IconFields({
+    els,
+    set,
+    title,
+}: {
+    els: IconElement[];
+    set: Setter<IconElement>;
+    title: string;
+}) {
+    const ICON_NAMES = [
+        'phone',
+        'mail',
+        'globe',
+        'map-pin',
+        'clock',
+        'whatsapp',
+        'instagram',
+        'linkedin',
+    ];
+
+    const nameOptions = ICON_NAMES.map((name) => ({
+        value: name,
+        label: name.charAt(0).toUpperCase() + name.slice(1).replace('-', ' '),
+    }));
+
+    return (
+        <Section title={title}>
+            <SelectField
+                label="Icon"
+                {...shared(els, 'name')}
+                options={nameOptions}
+                onChange={(name) => set({ name })}
+            />
+            <NumberField
+                label="Size (mm)"
+                {...shared(els, 'size')}
+                min={1}
+                max={10}
+                step={0.5}
+                onChange={(size) => set({ size })}
+            />
+            <ColorField
+                label="Color"
+                {...shared(els, 'icon_color')}
+                onChange={(icon_color) => icon_color && set({ icon_color })}
+            />
+            <ColorField
+                label="Background"
+                {...shared(els, 'bg_fill')}
+                onChange={(bg_fill) => bg_fill && set({ bg_fill })}
+            />
         </Section>
     );
 }

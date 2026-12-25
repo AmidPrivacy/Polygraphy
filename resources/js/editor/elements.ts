@@ -4,6 +4,7 @@ import type {
     Asset,
     Canvas,
     ElementType,
+    IconElement,
     ImgElement,
     Layout,
     LayoutElement,
@@ -198,6 +199,26 @@ export function newImage(canvas: Canvas, id: string, asset: Asset): ImgElement {
         height: round2(height),
         asset_code: asset.asset_code,
         fit: 'contain',
+        opacity: 1,
+        rotation: 0,
+    };
+}
+
+/** Icon element: 5×5mm square box with circular background. */
+export function newIcon(canvas: Canvas, id: string, name: string): IconElement {
+    const safe = safeBox(canvas);
+
+    return {
+        id,
+        type: 'icon',
+        x: round2(safe.x),
+        y: round2(safe.y),
+        width: 5,
+        height: 5,
+        name,
+        size: 3,
+        icon_color: '#FFFFFF',
+        bg_fill: '#0F1B3D',
         opacity: 1,
         rotation: 0,
     };
